@@ -18,3 +18,14 @@
 - Tabel users berisi 2 data pengguna.
 
 Status: Tahap 1 selesai.
+
+## Tahap 2 - Backend REST API PHP
+
+- Membuat koneksi PHP dengan database MySQL.
+- Membuat autentikasi dan pembagian hak akses pengguna (RBAC).
+- Berhasil melakukan pengujian login admin.
+- Berhasil menampilkan statistik admin.
+- Berhasil menguji CRUD berita (GET, POST, PUT, DELETE).
+- Berhasil menguji CRUD kategori (GET, POST, PUT, DELETE).
+- Data pengujian berita dan kategori telah dihapus.
+- Pengujian dilakukan menggunakan PowerShell melalui REST API.
