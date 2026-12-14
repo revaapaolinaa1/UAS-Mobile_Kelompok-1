@@ -47,7 +47,21 @@ class _ReaderPageState extends State<ReaderPage> {
     future = Future.wait([
       api.list(widget.saved ? 'bookmarks' : 'articles'),
       api.list('categories'),
+
+      if (!widget.explore && !widget.saved)
+        loadTrending()
+      else
+        Future.value(<Json>[]),
     ]);
+  }
+
+  // Mengambil berita populer
+  Future<List<Json>> loadTrending() async {
+    try {
+      return await api.list('trending');
+    } catch (_) {
+      return <Json>[];
+    }
   }
 
   Future<void> refresh() async {
@@ -200,29 +214,22 @@ class _ReaderPageState extends State<ReaderPage> {
 
     return TextField(
       controller: searchController,
-
       style: TextStyle(
         color: adaptiveText(context),
       ),
-
       cursorColor: adaptiveBlue(context),
-
       onChanged: (v) {
         setState(() => search = v);
       },
-
       decoration: InputDecoration(
         hintText: 'Cari berita menarik...',
-
         hintStyle: TextStyle(
           color: adaptiveMuted(context),
         ),
-
         prefixIcon: Icon(
           Icons.search_rounded,
           color: adaptiveBlue(context),
         ),
-
         suffixIcon: search.isNotEmpty
             ? IconButton(
                 icon: Icon(
@@ -235,27 +242,22 @@ class _ReaderPageState extends State<ReaderPage> {
                 },
               )
             : null,
-
         filled: true,
         fillColor: adaptiveSurface(context),
-
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 20,
           vertical: 18,
         ),
-
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(30),
           borderSide: BorderSide.none,
         ),
-
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(30),
           borderSide: BorderSide(
             color: borderColor,
           ),
         ),
-
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(30),
           borderSide: BorderSide(
@@ -303,10 +305,8 @@ class _ReaderPageState extends State<ReaderPage> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: names.length,
-
         separatorBuilder: (_, __) =>
             const SizedBox(width: 8),
-
         itemBuilder: (context, index) {
           final name = names[index];
           final selected = chosen == name;
@@ -323,14 +323,11 @@ class _ReaderPageState extends State<ReaderPage> {
                   ? Colors.white
                   : adaptiveBlue(context),
             ),
-
             label: Text(name),
             selected: selected,
             showCheckmark: false,
             selectedColor: blue,
-
             backgroundColor: adaptiveSurface(context),
-
             labelStyle: TextStyle(
               color: selected
                   ? Colors.white
@@ -338,15 +335,12 @@ class _ReaderPageState extends State<ReaderPage> {
               fontWeight: FontWeight.w600,
               fontSize: 13,
             ),
-
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(30),
             ),
-
             side: BorderSide(
               color: selected ? blue : borderColor,
             ),
-
             onSelected: (_) {
               setState(() => category = name);
             },
@@ -366,21 +360,17 @@ class _ReaderPageState extends State<ReaderPage> {
       children: [
         Container(
           padding: const EdgeInsets.all(9),
-
           decoration: BoxDecoration(
             color: adaptiveSoftBlue(context),
             borderRadius: BorderRadius.circular(12),
           ),
-
           child: Icon(
             icon,
             color: adaptiveBlue(context),
             size: 20,
           ),
         ),
-
         const SizedBox(width: 10),
-
         Expanded(
           child: Text(
             title,
@@ -391,7 +381,6 @@ class _ReaderPageState extends State<ReaderPage> {
             ),
           ),
         ),
-
         if (trailing != null)
           Text(
             trailing,
@@ -404,31 +393,259 @@ class _ReaderPageState extends State<ReaderPage> {
     );
   }
 
+  // ==========================================
+  // MODIFIKASI 4 - TRENDING NEWS
+  // ==========================================
+
+  // Menampilkan jumlah interaksi
+  Widget trendingStat(IconData icon, int total) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          icon,
+          size: 15,
+          color: adaptiveMuted(context),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          '$total',
+          style: TextStyle(
+            color: adaptiveMuted(context),
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Kartu berita populer
+  Widget trendingCard(Json a, int index) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: adaptiveSurface(context),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isDarkMode(context)
+              ? const Color(0xFF334155)
+              : const Color(0xFFE2E8F0),
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => open(a),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Nomor peringkat
+                Container(
+                  width: 38,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: adaptiveSoftBlue(context),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '${index + 1}'.padLeft(2, '0'),
+                    style: TextStyle(
+                      color: adaptiveBlue(context),
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                // Gambar berita
+                SizedBox(
+                  width: 82,
+                  height: 82,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: NewsImage(
+                      str(a['image_url']),
+                      height: 82,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                // Informasi berita
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        str(a['category']).toUpperCase(),
+                        style: TextStyle(
+                          color: adaptiveBlue(context),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+
+                      const SizedBox(height: 6),
+
+                      Text(
+                        str(a['title']),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: adaptiveText(context),
+                          fontSize: 15,
+                          height: 1.4,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      // Jumlah interaksi
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 6,
+                        children: [
+                          trendingStat(
+                            Icons.thumb_up_alt_outlined,
+                            number(a['likes']),
+                          ),
+                          trendingStat(
+                            Icons.chat_bubble_outline,
+                            number(a['comment_count']),
+                          ),
+                          trendingStat(
+                            Icons.bookmark_border_rounded,
+                            number(a['bookmark_count']),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(width: 6),
+
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: adaptiveMuted(context),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Bagian Trending News
+  Widget trendingSection(List<Json> articles) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.orange.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.local_fire_department_rounded,
+                color: Colors.deepOrange,
+                size: 24,
+              ),
+            ),
+
+            const SizedBox(width: 10),
+
+            Expanded(
+              child: Text(
+                'Trending News',
+                style: TextStyle(
+                  color: adaptiveText(context),
+                  fontSize: 21,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 6,
+              ),
+              decoration: BoxDecoration(
+                color: adaptiveSoftBlue(context),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                'Top ${articles.length}',
+                style: TextStyle(
+                  color: adaptiveBlue(context),
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 10),
+
+        Text(
+          'Berita terpopuler berdasarkan interaksi pembaca.',
+          style: TextStyle(
+            color: adaptiveMuted(context),
+            fontSize: 13,
+            height: 1.5,
+          ),
+        ),
+
+        const SizedBox(height: 16),
+
+        ...List.generate(
+          articles.length,
+          (index) => trendingCard(
+            articles[index],
+            index,
+          ),
+        ),
+      ],
+    );
+  }
+
   // Tampilan ketika berita kosong
   Widget emptyState() {
     return Container(
       width: double.infinity,
-
       padding: const EdgeInsets.symmetric(
         vertical: 40,
         horizontal: 20,
       ),
-
       decoration: BoxDecoration(
         color: adaptiveSurface(context),
         borderRadius: BorderRadius.circular(20),
       ),
-
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(22),
-
             decoration: BoxDecoration(
               color: adaptiveSoftBlue(context),
               shape: BoxShape.circle,
             ),
-
             child: Icon(
               widget.saved
                   ? Icons.bookmark_border_rounded
@@ -446,7 +663,6 @@ class _ReaderPageState extends State<ReaderPage> {
                     category == 'Semua'
                 ? 'Belum ada koleksi'
                 : 'Berita tidak ditemukan',
-
             style: TextStyle(
               color: adaptiveText(context),
               fontSize: 19,
@@ -462,9 +678,7 @@ class _ReaderPageState extends State<ReaderPage> {
                     category == 'Semua'
                 ? 'Berita yang disimpan akan muncul di sini.'
                 : 'Coba gunakan kata kunci atau kategori lain.',
-
             textAlign: TextAlign.center,
-
             style: TextStyle(
               color: adaptiveMuted(context),
               height: 1.5,
@@ -484,7 +698,6 @@ class _ReaderPageState extends State<ReaderPage> {
                   category = 'Semua';
                 });
               },
-
               icon: const Icon(Icons.refresh_rounded),
               label: const Text('Reset pencarian'),
             ),
@@ -498,7 +711,6 @@ class _ReaderPageState extends State<ReaderPage> {
   Widget build(BuildContext context) {
     return FutureBuilder<List<List<Json>>>(
       future: future,
-
       builder: (c, s) {
         if (s.connectionState != ConnectionState.done) {
           return const Center(
@@ -515,6 +727,7 @@ class _ReaderPageState extends State<ReaderPage> {
 
         final all = s.data![0];
         final cats = s.data![1];
+        final trending = s.data![2];
 
         final names = [
           'Semua',
@@ -524,6 +737,14 @@ class _ReaderPageState extends State<ReaderPage> {
         final chosen = names.contains(category)
             ? category
             : 'Semua';
+
+        // Trending hanya tampil pada Beranda
+        final showTrending =
+            !widget.explore &&
+            !widget.saved &&
+            search.trim().isEmpty &&
+            chosen == 'Semua' &&
+            trending.isNotEmpty;
 
         final rows = all.where((a) {
           final matchCategory =
@@ -545,26 +766,21 @@ class _ReaderPageState extends State<ReaderPage> {
 
         return RefreshIndicator(
           onRefresh: refresh,
-
           child: ListView(
             physics:
                 const AlwaysScrollableScrollPhysics(),
-
             padding: const EdgeInsets.fromLTRB(
               18, 16, 18, 30,
             ),
-
             children: [
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
                     maxWidth: 1100,
                   ),
-
                   child: Column(
                     crossAxisAlignment:
                         CrossAxisAlignment.start,
-
                     children: [
                       header(all.length),
 
@@ -576,7 +792,6 @@ class _ReaderPageState extends State<ReaderPage> {
 
                       Text(
                         'Kategori berita',
-
                         style: TextStyle(
                           color: adaptiveText(context),
                           fontSize: 17,
@@ -589,6 +804,13 @@ class _ReaderPageState extends State<ReaderPage> {
                       categoryList(names, chosen),
 
                       const SizedBox(height: 24),
+
+                      // MODIFIKASI 4 - TRENDING NEWS
+                      if (showTrending) ...[
+                        trendingSection(trending),
+
+                        const SizedBox(height: 24),
+                      ],
 
                       if (rows.isEmpty)
                         emptyState(),
@@ -628,11 +850,9 @@ class _ReaderPageState extends State<ReaderPage> {
                           widget.saved
                               ? 'Berita Tersimpan'
                               : 'Hasil Eksplorasi',
-
                           widget.saved
                               ? Icons.bookmark_outline
                               : Icons.explore_outlined,
-
                           trailing:
                               '${rows.length} berita',
                         ),
@@ -648,7 +868,6 @@ class _ReaderPageState extends State<ReaderPage> {
                                   const EdgeInsets.only(
                                 bottom: 10,
                               ),
-
                               child: NewsCard(
                                 a,
                                 () => open(a),
@@ -667,7 +886,10 @@ class _ReaderPageState extends State<ReaderPage> {
   }
 }
 
-// Halaman detail berita
+// ==========================================
+// HALAMAN DETAIL BERITA
+// ==========================================
+
 class BasicDetail extends StatefulWidget {
   final int id;
 
@@ -712,10 +934,8 @@ class _BasicDetailState extends State<BasicDetail> {
         ),
         centerTitle: true,
       ),
-
       body: FutureBuilder<List<dynamic>>(
         future: future,
-
         builder: (c, s) {
           if (s.connectionState !=
               ConnectionState.done) {
@@ -736,28 +956,23 @@ class _BasicDetailState extends State<BasicDetail> {
 
           return ListView(
             padding: const EdgeInsets.all(18),
-
             children: [
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
                     maxWidth: 850,
                   ),
-
                   child: Column(
                     crossAxisAlignment:
                         CrossAxisAlignment.start,
-
                     children: [
                       Container(
                         padding: const EdgeInsets.all(22),
-
                         decoration: BoxDecoration(
                           color: adaptiveSurface(context),
                           borderRadius:
                               BorderRadius.circular(24),
                         ),
-
                         child: ArticleBody(a),
                       ),
 
@@ -766,17 +981,14 @@ class _BasicDetailState extends State<BasicDetail> {
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(20),
-
                         decoration: BoxDecoration(
                           color: adaptiveSurface(context),
                           borderRadius:
                               BorderRadius.circular(24),
                         ),
-
                         child: Column(
                           crossAxisAlignment:
                               CrossAxisAlignment.start,
-
                           children: [
                             Row(
                               children: [
@@ -790,7 +1002,6 @@ class _BasicDetailState extends State<BasicDetail> {
                                 Expanded(
                                   child: Text(
                                     'Komentar (${comments.length})',
-
                                     style: TextStyle(
                                       fontSize: 21,
                                       fontWeight:
@@ -809,7 +1020,6 @@ class _BasicDetailState extends State<BasicDetail> {
                                 child: Padding(
                                   padding:
                                       const EdgeInsets.all(20),
-
                                   child: Column(
                                     children: [
                                       Icon(
@@ -822,7 +1032,6 @@ class _BasicDetailState extends State<BasicDetail> {
 
                                       Text(
                                         'Belum ada komentar.',
-
                                         style: TextStyle(
                                           color: adaptiveMuted(context),
                                         ),
@@ -838,48 +1047,38 @@ class _BasicDetailState extends State<BasicDetail> {
                                     const EdgeInsets.only(
                                   bottom: 12,
                                 ),
-
                                 decoration: BoxDecoration(
                                   color: isDarkMode(context)
                                       ? const Color(0xFF111827)
                                       : paper,
-
                                   borderRadius:
                                       BorderRadius.circular(16),
                                 ),
-
                                 child: ListTile(
                                   contentPadding:
                                       const EdgeInsets.all(12),
-
                                   leading: CircleAvatar(
                                     backgroundColor:
                                         adaptiveSoftBlue(context),
-
                                     child: Icon(
                                       Icons.person_rounded,
                                       color: adaptiveBlue(context),
                                     ),
                                   ),
-
                                   title: Text(
                                     str(m['name']),
-
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       color: adaptiveText(context),
                                     ),
                                   ),
-
                                   subtitle: Padding(
                                     padding:
                                         const EdgeInsets.only(
                                       top: 5,
                                     ),
-
                                     child: Text(
                                       str(m['comment']),
-
                                       style: TextStyle(
                                         color: adaptiveMuted(context),
                                         height: 1.5,
@@ -904,7 +1103,10 @@ class _BasicDetailState extends State<BasicDetail> {
   }
 }
 
-// Isi artikel
+// ==========================================
+// ISI ARTIKEL
+// ==========================================
+
 class ArticleBody extends StatelessWidget {
   final Json a;
 
@@ -917,22 +1119,18 @@ class ArticleBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-
       children: [
         Container(
           padding: const EdgeInsets.symmetric(
             horizontal: 13,
             vertical: 7,
           ),
-
           decoration: BoxDecoration(
             color: adaptiveSoftBlue(context),
             borderRadius: BorderRadius.circular(20),
           ),
-
           child: Text(
             str(a['category']).toUpperCase(),
-
             style: TextStyle(
               color: adaptiveBlue(context),
               fontWeight: FontWeight.bold,
@@ -946,7 +1144,6 @@ class ArticleBody extends StatelessWidget {
 
         Text(
           str(a['title']),
-
           style: TextStyle(
             fontSize: 30,
             fontWeight: FontWeight.w900,
@@ -961,10 +1158,8 @@ class ArticleBody extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 22,
-
               backgroundColor:
                   adaptiveSoftBlue(context),
-
               child: Icon(
                 Icons.person_rounded,
                 color: adaptiveBlue(context),
@@ -977,11 +1172,9 @@ class ArticleBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment:
                     CrossAxisAlignment.start,
-
                 children: [
                   Text(
                     str(a['author']),
-
                     style: TextStyle(
                       color: adaptiveText(context),
                       fontSize: 14,
@@ -1006,7 +1199,6 @@ class ArticleBody extends StatelessWidget {
                           str(a['created_at'])
                               .split(' ')
                               .first,
-
                           style: TextStyle(
                             color: adaptiveMuted(context),
                             fontSize: 12,
@@ -1033,7 +1225,6 @@ class ArticleBody extends StatelessWidget {
         Container(
           width: 45,
           height: 4,
-
           decoration: BoxDecoration(
             color: adaptiveBlue(context),
             borderRadius: BorderRadius.circular(10),
@@ -1044,11 +1235,9 @@ class ArticleBody extends StatelessWidget {
 
         Text(
           str(a['content']),
-
           style: TextStyle(
             fontSize: 17,
             height: 1.85,
-
             color: isDarkMode(context)
                 ? const Color(0xFFE2E8F0)
                 : const Color(0xFF334155),
