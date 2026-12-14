@@ -1,7 +1,13 @@
 <?php
 
-// Konfigurasi CORS untuk Flutter Web
-header('Access-Control-Allow-Origin: http://localhost:50317');
+// Konfigurasi CORS untuk Flutter Web dengan port dinamis
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+
+if (preg_match('#^http://(localhost|127\.0\.0\.1)(:[0-9]+)?$#D', $origin)) {
+    header('Access-Control-Allow-Origin: ' . $origin);
+}
+
+header('Vary: Origin');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Auth-Token');
 
