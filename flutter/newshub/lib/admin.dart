@@ -3,6 +3,60 @@ import 'api.dart';
 import 'ui.dart';
 import 'reader.dart';
 
+// Warna border sesuai tema
+Color adminBorder(BuildContext context) {
+  return isDarkMode(context)
+      ? const Color(0xFF334155)
+      : const Color(0xFFE2E8F0);
+}
+
+// Dekorasi input sesuai tema
+InputDecoration adminInput(
+  BuildContext context,
+  String label, {
+  IconData? icon,
+  bool alignLabel = false,
+}) {
+  return InputDecoration(
+    labelText: label,
+    alignLabelWithHint: alignLabel,
+    labelStyle: TextStyle(
+      color: adaptiveMuted(context),
+    ),
+    prefixIcon: icon == null
+        ? null
+        : Icon(
+            icon,
+            color: adaptiveBlue(context),
+          ),
+    filled: true,
+    fillColor: adaptiveSurface(context),
+    counterStyle: TextStyle(
+      color: adaptiveMuted(context),
+    ),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(
+        color: adminBorder(context),
+      ),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(
+        color: adminBorder(context),
+      ),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide(
+        color: adaptiveBlue(context),
+        width: 1.5,
+      ),
+    ),
+  );
+}
+
+// DASHBOARD ADMIN
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key});
 
@@ -24,141 +78,259 @@ class _DashboardState extends State<Dashboard> {
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<Json>(
-        future: future,
-        builder: (c, s) {
-          if (s.connectionState != ConnectionState.done) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
-          }
+  Widget build(BuildContext context) {
+    return FutureBuilder<Json>(
+      future: future,
 
-          if (s.hasError) {
-            return LoadError(
-              s.error!,
-              () => setState(reload),
-            );
-          }
+      builder: (c, s) {
+        if (s.connectionState != ConnectionState.done) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        }
 
-          final data = s.data!['data'] as Map;
+        if (s.hasError) {
+          return LoadError(
+            s.error!,
+            () => setState(reload),
+          );
+        }
 
-          const keys = [
-            'articles',
-            'categories',
-            'members',
-            'comments',
-            'reactions'
-          ];
+        final data = s.data!['data'] as Map;
 
-          const labels = [
-            'Berita',
-            'Kategori',
-            'Member',
-            'Komentar',
-            'Reaksi'
-          ];
+        const keys = [
+          'articles',
+          'categories',
+          'members',
+          'comments',
+          'reactions',
+        ];
 
-          const icons = [
-            Icons.newspaper,
-            Icons.category,
-            Icons.people,
-            Icons.chat_bubble_outline,
-            Icons.thumb_up_alt_outlined
-          ];
+        const labels = [
+          'Berita',
+          'Kategori',
+          'Member',
+          'Komentar',
+          'Reaksi',
+        ];
 
-          return ListView(
-            padding: const EdgeInsets.all(18),
-            children: [
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: ink,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'REDAKSI / CONTROL CENTER',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Halo, ${api.user?['name']}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const Text(
-                      'Kelola konten dan komunitas NewsHub.',
-                      style: TextStyle(
-                        color: Colors.white70,
-                      ),
-                    ),
-                  ],
+        const icons = [
+          Icons.newspaper,
+          Icons.category,
+          Icons.people,
+          Icons.chat_bubble_outline,
+          Icons.thumb_up_alt_outlined,
+        ];
+
+        return ListView(
+          padding: const EdgeInsets.all(20),
+
+          children: [
+            // Banner dashboard
+            Container(
+              padding: const EdgeInsets.all(26),
+
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+
+                gradient: LinearGradient(
+                  colors: isDarkMode(context)
+                      ? [
+                          const Color(0xFF1E293B),
+                          const Color(0xFF1E40AF),
+                        ]
+                      : [ink, blue],
+
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
               ),
 
-              const SizedBox(height: 20),
+              child: Column(
+                crossAxisAlignment:
+                    CrossAxisAlignment.start,
 
-              Row(
                 children: [
-                  const Expanded(
-                    child: Text(
-                      'Ringkasan portal',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  const Icon(
+                    Icons.dashboard_customize_outlined,
+                    color: Colors.white,
+                    size: 36,
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  const Text(
+                    'REDAKSI / CONTROL CENTER',
+
+                    style: TextStyle(
+                      color: Colors.white70,
+                      letterSpacing: 1.2,
+                      fontSize: 12,
                     ),
                   ),
-                  IconButton(
-                    onPressed: () => setState(reload),
-                    icon: const Icon(Icons.refresh),
+
+                  const SizedBox(height: 12),
+
+                  Text(
+                    'Halo, ${api.user?['name']}',
+
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  const Text(
+                    'Kelola konten dan komunitas NewsHub.',
+
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                    ),
                   ),
                 ],
               ),
+            ),
 
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                childAspectRatio: 1.2,
-                children: List.generate(
-                  keys.length,
-                  (i) => Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(14),
+            const SizedBox(height: 24),
+
+            // Judul ringkasan
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Ringkasan portal',
+
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: adaptiveText(context),
+                    ),
+                  ),
+                ),
+
+                IconButton(
+                  tooltip: 'Muat ulang',
+
+                  onPressed: () => setState(reload),
+
+                  icon: Icon(
+                    Icons.refresh_rounded,
+                    color: adaptiveBlue(context),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 12),
+
+            // Statistik dashboard
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns =
+                    constraints.maxWidth >= 1000
+                        ? 5
+                        : constraints.maxWidth >= 650
+                            ? 3
+                            : constraints.maxWidth < 300
+                                ? 1
+                                : 2;
+
+                return GridView.count(
+                  crossAxisCount: columns,
+                  shrinkWrap: true,
+
+                  physics:
+                      const NeverScrollableScrollPhysics(),
+
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  mainAxisExtent: 170,
+
+                  children: List.generate(
+                    keys.length,
+
+                    (i) => Container(
+                      padding: const EdgeInsets.all(16),
+
+                      decoration: BoxDecoration(
+                        color: adaptiveSurface(context),
+
+                        borderRadius:
+                            BorderRadius.circular(20),
+
+                        border: Border.all(
+                          color: adminBorder(context),
+                        ),
+                      ),
+
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment:
+                            MainAxisAlignment.center,
+
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
+
                         children: [
-                          Icon(icons[i], color: blue),
-                          Text(
-                            '${data[keys[i]]}',
-                            style: const TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w900,
+                          Container(
+                            padding:
+                                const EdgeInsets.all(10),
+
+                            decoration: BoxDecoration(
+                              color:
+                                  adaptiveSoftBlue(context),
+
+                              borderRadius:
+                                  BorderRadius.circular(12),
+                            ),
+
+                            child: Icon(
+                              icons[i],
+                              color: adaptiveBlue(context),
+                              size: 24,
                             ),
                           ),
-                          Text(labels[i]),
+
+                          const SizedBox(height: 12),
+
+                          Text(
+                            '${data[keys[i]] ?? 0}',
+
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w900,
+                              color: adaptiveText(context),
+                            ),
+                          ),
+
+                          const SizedBox(height: 4),
+
+                          Text(
+                            labels[i],
+
+                            style: TextStyle(
+                              color: adaptiveMuted(context),
+                              fontSize: 14,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
-                ),
-              ),
-            ],
-          );
-        },
-      );
+                );
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
 }
 
+// HALAMAN PENGELOLAAN DATA
 class ManagePage extends StatefulWidget {
   final String type;
 
@@ -195,10 +367,12 @@ class _ManagePageState extends State<ManagePage> {
     future = api.list(widget.type);
   }
 
+  // Tambah dan edit data
   Future<void> edit([Json? row]) async {
     if (news) {
       final changed = await Navigator.push<bool>(
         context,
+
         MaterialPageRoute(
           builder: (_) => ArticleEditor(row: row),
         ),
@@ -215,8 +389,10 @@ class _ManagePageState extends State<ManagePage> {
 
     final value = await showDialog<String>(
       context: context,
+
       builder: (_) => NameDialog(
         initial: str(row?['name']),
+
         title: row == null
             ? 'Kategori baru'
             : 'Edit kategori',
@@ -231,7 +407,11 @@ class _ManagePageState extends State<ManagePage> {
       await api.request(
         row == null ? 'POST' : 'PUT',
         'categories',
-        id: row == null ? null : number(row['id']),
+
+        id: row == null
+            ? null
+            : number(row['id']),
+
         body: {'name': value},
       );
 
@@ -242,10 +422,13 @@ class _ManagePageState extends State<ManagePage> {
     } catch (e) {
       if (mounted) notice(context, e);
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() => busy = false);
+      }
     }
   }
 
+  // Hapus data
   Future<void> remove(Json row) async {
     if (!await confirm(
           context,
@@ -261,7 +444,11 @@ class _ManagePageState extends State<ManagePage> {
     try {
       await api.request(
         'DELETE',
-        moderation ? 'comments' : widget.type,
+
+        moderation
+            ? 'comments'
+            : widget.type,
+
         id: number(row['id']),
       );
 
@@ -272,82 +459,187 @@ class _ManagePageState extends State<ManagePage> {
     } catch (e) {
       if (mounted) notice(context, e);
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() => busy = false);
+      }
     }
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Kelola $label',
-                    style: const TextStyle(
-                      fontSize: 25,
-                      fontWeight: FontWeight.w800,
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        // Header pengelolaan
+        Padding(
+          padding: const EdgeInsets.all(16),
+
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+
+                  children: [
+                    Text(
+                      'Kelola $label',
+
+                      style: TextStyle(
+                        fontSize: 25,
+                        fontWeight: FontWeight.w800,
+                        color: adaptiveText(context),
+                      ),
                     ),
+
+                    const SizedBox(height: 4),
+
+                    Text(
+                      'Pengelolaan data NewsHub',
+
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: adaptiveMuted(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              IconButton(
+                tooltip: 'Muat ulang',
+
+                onPressed: busy
+                    ? null
+                    : () => setState(reload),
+
+                icon: Icon(
+                  Icons.refresh,
+                  color: adaptiveBlue(context),
+                ),
+              ),
+
+              if (news || cats)
+                FilledButton.icon(
+                  onPressed: busy
+                      ? null
+                      : () => edit(),
+
+                  icon: const Icon(Icons.add),
+                  label: const Text('Tambah'),
+                ),
+            ],
+          ),
+        ),
+
+        Expanded(
+          child: FutureBuilder<List<Json>>(
+            future: future,
+
+            builder: (c, s) {
+              if (s.connectionState !=
+                  ConnectionState.done) {
+                return const Center(
+                  child: CircularProgressIndicator(),
+                );
+              }
+
+              if (s.hasError) {
+                return LoadError(
+                  s.error!,
+                  () => setState(reload),
+                );
+              }
+
+              // Jika data kosong
+              if (s.data!.isEmpty) {
+                return Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+
+                    children: [
+                      Icon(
+                        Icons.folder_open_outlined,
+                        size: 64,
+                        color: adaptiveMuted(context),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      Text(
+                        'Belum ada data.',
+
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: adaptiveText(context),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
+                );
+              }
+
+              // Daftar data
+              return ListView.builder(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
                 ),
 
-                if (news || cats)
-                  FilledButton.icon(
-                    onPressed: busy ? null : () => edit(),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Tambah'),
-                  ),
-              ],
-            ),
-          ),
+                itemCount: s.data!.length,
 
-          Expanded(
-            child: FutureBuilder<List<Json>>(
-              future: future,
-              builder: (c, s) {
-                if (s.connectionState != ConnectionState.done) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
-                }
+                itemBuilder: (c, i) {
+                  final row = s.data![i];
 
-                if (s.hasError) {
-                  return LoadError(
-                    s.error!,
-                    () => setState(reload),
-                  );
-                }
+                  return Container(
+                    margin: const EdgeInsets.only(
+                      bottom: 12,
+                    ),
 
-                if (s.data!.isEmpty) {
-                  return const Center(
-                    child: Text('Belum ada data.'),
-                  );
-                }
+                    decoration: BoxDecoration(
+                      color: adaptiveSurface(context),
 
-                return ListView.builder(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                  ),
-                  itemCount: s.data!.length,
-                  itemBuilder: (c, i) {
-                    final row = s.data![i];
+                      borderRadius:
+                          BorderRadius.circular(18),
 
-                    return Card(
-                      child: ListTile(
-                        onTap: news
-                            ? () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => BasicDetail(
-                                      number(row['id']),
-                                    ),
+                      border: Border.all(
+                        color: adminBorder(context),
+                      ),
+                    ),
+
+                    child: ListTile(
+                      contentPadding:
+                          const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
+
+                      // Membuka detail berita
+                      onTap: news
+                          ? () => Navigator.push(
+                                context,
+
+                                MaterialPageRoute(
+                                  builder: (_) => BasicDetail(
+                                    number(row['id']),
                                   ),
-                                )
-                            : null,
+                                ),
+                              )
+                          : null,
 
-                        leading: Icon(
+                      // Ikon data
+                      leading: Container(
+                        padding: const EdgeInsets.all(12),
+
+                        decoration: BoxDecoration(
+                          color:
+                              adaptiveSoftBlue(context),
+
+                          borderRadius:
+                              BorderRadius.circular(12),
+                        ),
+
+                        child: Icon(
                           news
                               ? Icons.article_outlined
                               : cats
@@ -355,17 +647,34 @@ class _ManagePageState extends State<ManagePage> {
                                   : moderation
                                       ? Icons.chat_outlined
                                       : Icons.person_outline,
+
+                          color: adaptiveBlue(context),
+                        ),
+                      ),
+
+                      // Judul data
+                      title: Text(
+                        str(
+                          news
+                              ? row['title']
+                              : row['name'],
                         ),
 
-                        title: Text(
-                          str(
-                            news ? row['title'] : row['name'],
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
 
-                        subtitle: Text(
+                        style: TextStyle(
+                          color: adaptiveText(context),
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+
+                      // Keterangan data
+                      subtitle: Padding(
+                        padding:
+                            const EdgeInsets.only(top: 5),
+
+                        child: Text(
                           str(
                             news
                                 ? row['category']
@@ -373,42 +682,113 @@ class _ManagePageState extends State<ManagePage> {
                                     ? '${row['title']}\n${row['comment']}'
                                     : row['email'],
                           ),
+
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
-                        ),
 
-                        trailing: PopupMenuButton<String>(
-                          enabled: !busy,
-                          onSelected: (v) {
-                            if (v == 'edit') {
-                              edit(row);
-                            } else {
-                              remove(row);
-                            }
-                          },
-                          itemBuilder: (_) => [
-                            if (news || cats)
-                              const PopupMenuItem(
-                                value: 'edit',
-                                child: Text('Edit'),
-                              ),
-                            const PopupMenuItem(
-                              value: 'delete',
-                              child: Text('Hapus'),
-                            ),
-                          ],
+                          style: TextStyle(
+                            color: adaptiveMuted(context),
+                            fontSize: 13,
+                          ),
                         ),
                       ),
-                    );
-                  },
-                );
-              },
-            ),
+
+                      // Menu edit dan hapus
+                      trailing: PopupMenuButton<String>(
+                        enabled: !busy,
+
+                        color: adaptiveSurface(context),
+
+                        icon: Icon(
+                          Icons.more_vert,
+                          color: adaptiveMuted(context),
+                        ),
+
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(16),
+                        ),
+
+                        onSelected: (v) {
+                          if (v == 'edit') {
+                            edit(row);
+                          } else {
+                            remove(row);
+                          }
+                        },
+
+                        itemBuilder: (_) => [
+                          if (news || cats)
+                            PopupMenuItem(
+                              value: 'edit',
+
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.edit_outlined,
+                                    color:
+                                        adaptiveBlue(context),
+                                    size: 20,
+                                  ),
+
+                                  const SizedBox(width: 12),
+
+                                  Text(
+                                    'Edit',
+
+                                    style: TextStyle(
+                                      color:
+                                          adaptiveText(context),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                          PopupMenuItem(
+                            value: 'delete',
+
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.delete_outline,
+
+                                  color: isDarkMode(context)
+                                      ? Colors.redAccent
+                                      : Colors.red.shade600,
+
+                                  size: 20,
+                                ),
+
+                                const SizedBox(width: 12),
+
+                                Text(
+                                  'Hapus',
+
+                                  style: TextStyle(
+                                    color: isDarkMode(context)
+                                        ? Colors.redAccent
+                                        : Colors.red.shade600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
           ),
-        ],
-      );
+        ),
+      ],
+    );
+  }
 }
 
+// DIALOG TAMBAH DAN EDIT KATEGORI
 class NameDialog extends StatefulWidget {
   final String initial, title;
 
@@ -434,31 +814,71 @@ class _NameDialogState extends State<NameDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-        title: Text(widget.title),
-        content: TextField(
-          controller: ctrl,
-          maxLength: 60,
-          decoration: const InputDecoration(
-            labelText: 'Nama',
-          ),
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: adaptiveSurface(context),
+
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+      ),
+
+      icon: Icon(
+        Icons.category_outlined,
+        color: adaptiveBlue(context),
+        size: 38,
+      ),
+
+      title: Text(
+        widget.title,
+
+        style: TextStyle(
+          color: adaptiveText(context),
+          fontWeight: FontWeight.bold,
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
+      ),
+
+      content: TextField(
+        controller: ctrl,
+        maxLength: 60,
+
+        style: TextStyle(
+          color: adaptiveText(context),
+        ),
+
+        cursorColor: adaptiveBlue(context),
+
+        decoration: adminInput(
+          context,
+          'Nama kategori',
+          icon: Icons.category_outlined,
+        ),
+      ),
+
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+
+          style: TextButton.styleFrom(
+            foregroundColor: adaptiveBlue(context),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(
-              context,
-              ctrl.text,
-            ),
-            child: const Text('Simpan'),
+
+          child: const Text('Batal'),
+        ),
+
+        FilledButton(
+          onPressed: () => Navigator.pop(
+            context,
+            ctrl.text,
           ),
-        ],
-      );
+
+          child: const Text('Simpan'),
+        ),
+      ],
+    );
+  }
 }
 
+// HALAMAN TAMBAH DAN EDIT BERITA
 class ArticleEditor extends StatefulWidget {
   final Json? row;
 
@@ -468,7 +888,8 @@ class ArticleEditor extends StatefulWidget {
   });
 
   @override
-  State<ArticleEditor> createState() => _ArticleEditorState();
+  State<ArticleEditor> createState() =>
+      _ArticleEditorState();
 }
 
 class _ArticleEditorState extends State<ArticleEditor> {
@@ -510,6 +931,7 @@ class _ArticleEditorState extends State<ArticleEditor> {
     super.dispose();
   }
 
+  // Menyimpan berita
   Future<void> save() async {
     if (!form.currentState!.validate()) return;
 
@@ -519,9 +941,11 @@ class _ArticleEditorState extends State<ArticleEditor> {
       await api.request(
         widget.row == null ? 'POST' : 'PUT',
         'articles',
+
         id: widget.row == null
             ? null
             : number(widget.row!['id']),
+
         body: {
           'title': title.text,
           'content': content.text,
@@ -536,146 +960,346 @@ class _ArticleEditorState extends State<ArticleEditor> {
     } catch (e) {
       if (mounted) notice(context, e);
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() => busy = false);
+      }
     }
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: Text(
-            widget.row == null
-                ? 'Tulis berita'
-                : 'Edit berita',
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor:
+          Theme.of(context).scaffoldBackgroundColor,
+
+      appBar: AppBar(
+        title: Text(
+          widget.row == null
+              ? 'Tulis berita'
+              : 'Edit berita',
+
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
           ),
         ),
+      ),
 
-        body: FutureBuilder<List<Json>>(
-          future: cats,
-          builder: (c, s) {
-            if (s.connectionState != ConnectionState.done) {
-              return const Center(
-                child: CircularProgressIndicator(),
-              );
-            }
+      body: FutureBuilder<List<Json>>(
+        future: cats,
 
-            if (s.hasError) {
-              return LoadError(
-                s.error!,
-                () => setState(
-                  () => cats = api.list('categories'),
-                ),
-              );
-            }
+        builder: (c, s) {
+          if (s.connectionState !=
+              ConnectionState.done) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
 
-            final rows = s.data!;
+          if (s.hasError) {
+            return LoadError(
+              s.error!,
 
-            final selected = rows.any(
-              (r) => number(r['id']) == category,
-            )
-                ? category
-                : null;
-
-            return Form(
-              key: form,
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  const Text(
-                    'Ruang redaksi',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  TextFormField(
-                    controller: title,
-                    maxLength: 180,
-                    decoration: const InputDecoration(
-                      labelText: 'Judul berita',
-                    ),
-                    validator: (v) =>
-                        (v ?? '').trim().length < 5
-                            ? 'Minimal 5 karakter'
-                            : null,
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  DropdownButtonFormField<int>(
-                    value: selected,
-                    decoration: const InputDecoration(
-                      labelText: 'Kategori',
-                    ),
-                    items: rows
-                        .map(
-                          (r) => DropdownMenuItem(
-                            value: number(r['id']),
-                            child: Text(str(r['name'])),
-                          ),
-                        )
-                        .toList(),
-                    onChanged: busy
-                        ? null
-                        : (v) => setState(
-                              () => category = v,
-                            ),
-                    validator: (v) =>
-                        v == null ? 'Pilih kategori' : null,
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  TextFormField(
-                    controller: image,
-                    decoration: const InputDecoration(
-                      labelText: 'URL gambar HTTPS (opsional)',
-                    ),
-                    onChanged: (_) => setState(() {}),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  NewsImage(
-                    image.text,
-                    height: 140,
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  TextFormField(
-                    controller: content,
-                    minLines: 8,
-                    maxLines: 15,
-                    maxLength: 20000,
-                    decoration: const InputDecoration(
-                      labelText: 'Isi berita',
-                      alignLabelWithHint: true,
-                    ),
-                    validator: (v) =>
-                        (v ?? '').trim().length < 20
-                            ? 'Minimal 20 karakter'
-                            : null,
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  FilledButton.icon(
-                    onPressed: busy ? null : save,
-                    icon: const Icon(Icons.publish),
-                    label: Text(
-                      busy
-                          ? 'Menyimpan...'
-                          : 'Simpan dan terbitkan',
-                    ),
-                  ),
-                ],
+              () => setState(
+                () => cats = api.list('categories'),
               ),
             );
-          },
-        ),
-      );
+          }
+
+          final rows = s.data!;
+
+          final selected = rows.any(
+            (r) => number(r['id']) == category,
+          )
+              ? category
+              : null;
+
+          return Form(
+            key: form,
+
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+
+              children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: 850,
+                    ),
+
+                    child: Container(
+                      width: double.infinity,
+
+                      padding: const EdgeInsets.all(24),
+
+                      decoration: BoxDecoration(
+                        color: adaptiveSurface(context),
+
+                        borderRadius:
+                            BorderRadius.circular(24),
+
+                        border: Border.all(
+                          color: adminBorder(context),
+                        ),
+                      ),
+
+                      child: Column(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.stretch,
+
+                        children: [
+                          // Header ruang redaksi
+                          Row(
+                            children: [
+                              Container(
+                                padding:
+                                    const EdgeInsets.all(12),
+
+                                decoration: BoxDecoration(
+                                  color:
+                                      adaptiveSoftBlue(context),
+
+                                  borderRadius:
+                                      BorderRadius.circular(14),
+                                ),
+
+                                child: Icon(
+                                  Icons.edit_note_rounded,
+                                  color: adaptiveBlue(context),
+                                  size: 32,
+                                ),
+                              ),
+
+                              const SizedBox(width: 14),
+
+                              Expanded(
+                                child: Text(
+                                  'Ruang redaksi',
+
+                                  style: TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.bold,
+                                    color:
+                                        adaptiveText(context),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 10),
+
+                          Text(
+                            'Lengkapi informasi berita sebelum diterbitkan.',
+
+                            style: TextStyle(
+                              color: adaptiveMuted(context),
+                              height: 1.5,
+                            ),
+                          ),
+
+                          const SizedBox(height: 24),
+
+                          // Input judul berita
+                          TextFormField(
+                            controller: title,
+                            maxLength: 180,
+
+                            style: TextStyle(
+                              color: adaptiveText(context),
+                            ),
+
+                            cursorColor:
+                                adaptiveBlue(context),
+
+                            decoration: adminInput(
+                              context,
+                              'Judul berita',
+                              icon: Icons.title,
+                            ),
+
+                            validator: (v) =>
+                                (v ?? '').trim().length < 5
+                                    ? 'Minimal 5 karakter'
+                                    : null,
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // Pilihan kategori
+                          DropdownButtonFormField<int>(
+                            value: selected,
+
+                            isExpanded: true,
+
+                            dropdownColor:
+                                adaptiveSurface(context),
+
+                            iconEnabledColor:
+                                adaptiveBlue(context),
+
+                            style: TextStyle(
+                              color: adaptiveText(context),
+                              fontSize: 15,
+                            ),
+
+                            decoration: adminInput(
+                              context,
+                              'Kategori',
+                              icon: Icons.category_outlined,
+                            ),
+
+                            items: rows.map(
+                              (r) => DropdownMenuItem(
+                                value: number(r['id']),
+
+                                child: Text(
+                                  str(r['name']),
+
+                                  style: TextStyle(
+                                    color:
+                                        adaptiveText(context),
+                                  ),
+                                ),
+                              ),
+                            ).toList(),
+
+                            onChanged: busy
+                                ? null
+                                : (v) => setState(
+                                      () => category = v,
+                                    ),
+
+                            validator: (v) =>
+                                v == null
+                                    ? 'Pilih kategori'
+                                    : null,
+                          ),
+
+                          const SizedBox(height: 16),
+
+                          // Input URL gambar
+                          TextFormField(
+                            controller: image,
+
+                            style: TextStyle(
+                              color: adaptiveText(context),
+                            ),
+
+                            cursorColor:
+                                adaptiveBlue(context),
+
+                            decoration: adminInput(
+                              context,
+                              'URL gambar HTTPS (opsional)',
+                              icon: Icons.image_outlined,
+                            ),
+
+                            onChanged: (_) => setState(() {}),
+                          ),
+
+                          const SizedBox(height: 16),
+
+                          Text(
+                            'Preview gambar',
+
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: adaptiveText(context),
+                            ),
+                          ),
+
+                          const SizedBox(height: 10),
+
+                          // Preview gambar berita
+                          ClipRRect(
+                            borderRadius:
+                                BorderRadius.circular(16),
+
+                            child: NewsImage(
+                              image.text,
+                              height: 180,
+                            ),
+                          ),
+
+                          const SizedBox(height: 20),
+
+                          // Input isi berita
+                          TextFormField(
+                            controller: content,
+
+                            minLines: 8,
+                            maxLines: 15,
+                            maxLength: 20000,
+
+                            style: TextStyle(
+                              color: adaptiveText(context),
+                              height: 1.6,
+                            ),
+
+                            cursorColor:
+                                adaptiveBlue(context),
+
+                            decoration: adminInput(
+                              context,
+                              'Isi berita',
+                              alignLabel: true,
+                            ),
+
+                            validator: (v) =>
+                                (v ?? '').trim().length < 20
+                                    ? 'Minimal 20 karakter'
+                                    : null,
+                          ),
+
+                          const SizedBox(height: 20),
+
+                          // Tombol simpan berita
+                          FilledButton.icon(
+                            onPressed: busy
+                                ? null
+                                : save,
+
+                            style: FilledButton.styleFrom(
+                              backgroundColor: blue,
+                              foregroundColor: Colors.white,
+
+                              minimumSize:
+                                  const Size(0, 52),
+
+                              shape: RoundedRectangleBorder(
+                                borderRadius:
+                                    BorderRadius.circular(14),
+                              ),
+                            ),
+
+                            icon: busy
+                                ? const SizedBox.square(
+                                    dimension: 20,
+
+                                    child:
+                                        CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Icon(Icons.publish),
+
+                            label: Text(
+                              busy
+                                  ? 'Menyimpan...'
+                                  : 'Simpan dan terbitkan',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
 }

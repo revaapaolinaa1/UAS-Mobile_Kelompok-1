@@ -8,20 +8,57 @@ import 'member.dart';
 
 void main() => runApp(const NewsHub());
 
-class NewsHub extends StatelessWidget {
+class NewsHub extends StatefulWidget {
   const NewsHub({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'NewsHub',
-        theme: newsTheme,
-        home: const Hub(),
-      );
+  State<NewsHub> createState() => _NewsHubState();
+}
+
+class _NewsHubState extends State<NewsHub> {
+  bool isDarkMode = false;
+
+  // Mengubah Light Mode dan Dark Mode
+  void toggleTheme() {
+    setState(() {
+      isDarkMode = !isDarkMode;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'NewsHub',
+
+      // Tema Light Mode
+      theme: newsTheme,
+
+      // Tema Dark Mode
+      darkTheme: newsDarkTheme,
+
+      // Menentukan tema yang sedang digunakan
+      themeMode: isDarkMode
+          ? ThemeMode.dark
+          : ThemeMode.light,
+
+      home: Hub(
+        isDarkMode: isDarkMode,
+        onToggleTheme: toggleTheme,
+      ),
+    );
+  }
 }
 
 class Hub extends StatefulWidget {
-  const Hub({super.key});
+  final bool isDarkMode;
+  final VoidCallback onToggleTheme;
+
+  const Hub({
+    super.key,
+    required this.isDarkMode,
+    required this.onToggleTheme,
+  });
 
   @override
   State<Hub> createState() => _HubState();
@@ -36,6 +73,7 @@ class _HubState extends State<Hub> {
     }
   }
 
+  // Membuka halaman login
   Future<bool> login() async {
     final ok = await Navigator.push<bool>(
       context,
@@ -52,6 +90,7 @@ class _HubState extends State<Hub> {
     return false;
   }
 
+  // Membuka halaman detail berita
   Future<void> openArticle(BuildContext c, int id) async {
     await Navigator.push(
       c,
@@ -84,6 +123,7 @@ class _HubState extends State<Hub> {
       );
     }
 
+    // Navigasi khusus Admin
     if (api.admin) {
       add(
         const Dashboard(),
@@ -115,6 +155,7 @@ class _HubState extends State<Hub> {
         'Profil',
       );
     } else {
+      // Navigasi Guest dan Member
       add(
         ReaderPage(openArticle: openArticle),
         Icons.home_outlined,
@@ -130,6 +171,7 @@ class _HubState extends State<Hub> {
         'Eksplorasi',
       );
 
+      // Halaman berita tersimpan khusus Member
       if (api.member) {
         add(
           ReaderPage(
@@ -141,6 +183,7 @@ class _HubState extends State<Hub> {
         );
       }
 
+      // Halaman profil pengguna
       if (api.user != null) {
         add(
           ProfilePage(changed: changed),
@@ -174,10 +217,13 @@ class _HubState extends State<Hub> {
             letterSpacing: -1,
           ),
         ),
+
         actions: [
+          // Pengelolaan Member khusus Admin
           if (api.admin)
             IconButton(
               tooltip: 'Kelola member',
+
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -185,12 +231,39 @@ class _HubState extends State<Hub> {
                     appBar: AppBar(
                       title: const Text('Member'),
                     ),
+
                     body: const ManagePage('members'),
                   ),
                 ),
               ),
+
               icon: const Icon(Icons.people_outline),
             ),
+
+          // Tombol Dark Mode dan Light Mode
+          IconButton(
+            tooltip: widget.isDarkMode
+                ? 'Aktifkan Light Mode'
+                : 'Aktifkan Dark Mode',
+
+            onPressed: widget.onToggleTheme,
+
+            icon: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+
+              child: Icon(
+                widget.isDarkMode
+                    ? Icons.light_mode_rounded
+                    : Icons.dark_mode_rounded,
+
+                key: ValueKey(widget.isDarkMode),
+
+                color: widget.isDarkMode
+                    ? Colors.amber
+                    : const Color(0xFF2563EB),
+              ),
+            ),
+          ),
 
           const Padding(
             padding: EdgeInsets.only(right: 18),
@@ -199,16 +272,20 @@ class _HubState extends State<Hub> {
         ],
       ),
 
+      // Menampilkan halaman yang dipilih
       body: KeyedSubtree(
         key: ValueKey('${api.role}-$selected'),
         child: pages[selected],
       ),
 
+      // Navigasi bagian bawah
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected,
+
         onDestinationSelected: (i) {
           setState(() => tab = i);
         },
+
         destinations: destinations,
       ),
     );

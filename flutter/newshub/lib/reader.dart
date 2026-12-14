@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'api.dart';
 import 'ui.dart';
@@ -193,46 +192,74 @@ class _ReaderPageState extends State<ReaderPage> {
 
   // Kolom pencarian
   Widget searchBox() {
+    final dark = isDarkMode(context);
+
+    final borderColor = dark
+        ? const Color(0xFF334155)
+        : const Color(0xFFE2E8F0);
+
     return TextField(
       controller: searchController,
+
+      style: TextStyle(
+        color: adaptiveText(context),
+      ),
+
+      cursorColor: adaptiveBlue(context),
+
       onChanged: (v) {
         setState(() => search = v);
       },
+
       decoration: InputDecoration(
         hintText: 'Cari berita menarik...',
-        prefixIcon: const Icon(
-          Icons.search_rounded,
-          color: blue,
+
+        hintStyle: TextStyle(
+          color: adaptiveMuted(context),
         ),
+
+        prefixIcon: Icon(
+          Icons.search_rounded,
+          color: adaptiveBlue(context),
+        ),
+
         suffixIcon: search.isNotEmpty
             ? IconButton(
-                icon: const Icon(Icons.close_rounded),
+                icon: Icon(
+                  Icons.close_rounded,
+                  color: adaptiveMuted(context),
+                ),
                 onPressed: () {
                   searchController.clear();
                   setState(() => search = '');
                 },
               )
             : null,
+
         filled: true,
-        fillColor: Colors.white,
+        fillColor: adaptiveSurface(context),
+
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 20,
           vertical: 18,
         ),
+
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(30),
           borderSide: BorderSide.none,
         ),
+
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(30),
-          borderSide: const BorderSide(
-            color: Color(0xFFE2E8F0),
+          borderSide: BorderSide(
+            color: borderColor,
           ),
         ),
+
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(30),
-          borderSide: const BorderSide(
-            color: blue,
+          borderSide: BorderSide(
+            color: adaptiveBlue(context),
             width: 1.5,
           ),
         ),
@@ -245,16 +272,22 @@ class _ReaderPageState extends State<ReaderPage> {
     switch (name.toLowerCase()) {
       case 'semua':
         return Icons.apps_rounded;
+
       case 'gaya hidup':
         return Icons.favorite_border_rounded;
+
       case 'kesehatan':
         return Icons.health_and_safety_outlined;
+
       case 'olahraga':
         return Icons.sports_soccer_rounded;
+
       case 'pendidikan':
         return Icons.school_outlined;
+
       case 'teknologi':
         return Icons.devices_rounded;
+
       default:
         return Icons.category_outlined;
     }
@@ -270,36 +303,50 @@ class _ReaderPageState extends State<ReaderPage> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: names.length,
+
         separatorBuilder: (_, __) =>
             const SizedBox(width: 8),
+
         itemBuilder: (context, index) {
           final name = names[index];
           final selected = chosen == name;
+
+          final borderColor = isDarkMode(context)
+              ? const Color(0xFF334155)
+              : const Color(0xFFE2E8F0);
 
           return ChoiceChip(
             avatar: Icon(
               categoryIcon(name),
               size: 17,
-              color: selected ? Colors.white : blue,
+              color: selected
+                  ? Colors.white
+                  : adaptiveBlue(context),
             ),
+
             label: Text(name),
             selected: selected,
             showCheckmark: false,
             selectedColor: blue,
-            backgroundColor: Colors.white,
+
+            backgroundColor: adaptiveSurface(context),
+
             labelStyle: TextStyle(
-              color: selected ? Colors.white : ink,
+              color: selected
+                  ? Colors.white
+                  : adaptiveText(context),
               fontWeight: FontWeight.w600,
               fontSize: 13,
             ),
+
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(30),
             ),
+
             side: BorderSide(
-              color: selected
-                  ? blue
-                  : const Color(0xFFE2E8F0),
+              color: selected ? blue : borderColor,
             ),
+
             onSelected: (_) {
               setState(() => category = name);
             },
@@ -319,32 +366,37 @@ class _ReaderPageState extends State<ReaderPage> {
       children: [
         Container(
           padding: const EdgeInsets.all(9),
+
           decoration: BoxDecoration(
-            color: const Color(0xFFDBEAFE),
+            color: adaptiveSoftBlue(context),
             borderRadius: BorderRadius.circular(12),
           ),
+
           child: Icon(
             icon,
-            color: blue,
+            color: adaptiveBlue(context),
             size: 20,
           ),
         ),
+
         const SizedBox(width: 10),
+
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 21,
               fontWeight: FontWeight.w800,
-              color: ink,
+              color: adaptiveText(context),
             ),
           ),
         ),
+
         if (trailing != null)
           Text(
             trailing,
-            style: const TextStyle(
-              color: Colors.black54,
+            style: TextStyle(
+              color: adaptiveMuted(context),
               fontSize: 12,
             ),
           ),
@@ -355,64 +407,84 @@ class _ReaderPageState extends State<ReaderPage> {
   // Tampilan ketika berita kosong
   Widget emptyState() {
     return Container(
+      width: double.infinity,
+
       padding: const EdgeInsets.symmetric(
         vertical: 40,
         horizontal: 20,
       ),
+
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: adaptiveSurface(context),
         borderRadius: BorderRadius.circular(20),
       ),
+
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(22),
-            decoration: const BoxDecoration(
-              color: Color(0xFFEFF6FF),
+
+            decoration: BoxDecoration(
+              color: adaptiveSoftBlue(context),
               shape: BoxShape.circle,
             ),
+
             child: Icon(
               widget.saved
                   ? Icons.bookmark_border_rounded
                   : Icons.search_off_rounded,
-              color: blue,
+              color: adaptiveBlue(context),
               size: 48,
             ),
           ),
+
           const SizedBox(height: 18),
+
           Text(
-            widget.saved && search.isEmpty &&
+            widget.saved &&
+                    search.isEmpty &&
                     category == 'Semua'
                 ? 'Belum ada koleksi'
                 : 'Berita tidak ditemukan',
-            style: const TextStyle(
-              color: ink,
+
+            style: TextStyle(
+              color: adaptiveText(context),
               fontSize: 19,
               fontWeight: FontWeight.bold,
             ),
           ),
+
           const SizedBox(height: 8),
+
           Text(
-            widget.saved && search.isEmpty &&
+            widget.saved &&
+                    search.isEmpty &&
                     category == 'Semua'
                 ? 'Berita yang disimpan akan muncul di sini.'
                 : 'Coba gunakan kata kunci atau kategori lain.',
+
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.black54,
+
+            style: TextStyle(
+              color: adaptiveMuted(context),
               height: 1.5,
             ),
           ),
-          if (search.isNotEmpty || category != 'Semua') ...[
+
+          if (search.isNotEmpty ||
+              category != 'Semua') ...[
             const SizedBox(height: 18),
+
             OutlinedButton.icon(
               onPressed: () {
                 searchController.clear();
+
                 setState(() {
                   search = '';
                   category = 'Semua';
                 });
               },
+
               icon: const Icon(Icons.refresh_rounded),
               label: const Text('Reset pencarian'),
             ),
@@ -426,6 +498,7 @@ class _ReaderPageState extends State<ReaderPage> {
   Widget build(BuildContext context) {
     return FutureBuilder<List<List<Json>>>(
       future: future,
+
       builder: (c, s) {
         if (s.connectionState != ConnectionState.done) {
           return const Center(
@@ -472,32 +545,40 @@ class _ReaderPageState extends State<ReaderPage> {
 
         return RefreshIndicator(
           onRefresh: refresh,
+
           child: ListView(
             physics:
                 const AlwaysScrollableScrollPhysics(),
+
             padding: const EdgeInsets.fromLTRB(
               18, 16, 18, 30,
             ),
+
             children: [
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
                     maxWidth: 1100,
                   ),
+
                   child: Column(
                     crossAxisAlignment:
                         CrossAxisAlignment.start,
+
                     children: [
                       header(all.length),
+
                       const SizedBox(height: 24),
 
                       searchBox(),
+
                       const SizedBox(height: 16),
 
-                      const Text(
+                      Text(
                         'Kategori berita',
+
                         style: TextStyle(
-                          color: ink,
+                          color: adaptiveText(context),
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
                         ),
@@ -536,6 +617,7 @@ class _ReaderPageState extends State<ReaderPage> {
                             trailing:
                                 '${rows.length - 1} berita',
                           ),
+
                           const SizedBox(height: 12),
                         ],
                       ],
@@ -546,9 +628,11 @@ class _ReaderPageState extends State<ReaderPage> {
                           widget.saved
                               ? 'Berita Tersimpan'
                               : 'Hasil Eksplorasi',
+
                           widget.saved
                               ? Icons.bookmark_outline
                               : Icons.explore_outlined,
+
                           trailing:
                               '${rows.length} berita',
                         ),
@@ -564,6 +648,7 @@ class _ReaderPageState extends State<ReaderPage> {
                                   const EdgeInsets.only(
                                 bottom: 10,
                               ),
+
                               child: NewsCard(
                                 a,
                                 () => open(a),
@@ -627,8 +712,10 @@ class _BasicDetailState extends State<BasicDetail> {
         ),
         centerTitle: true,
       ),
+
       body: FutureBuilder<List<dynamic>>(
         future: future,
+
         builder: (c, s) {
           if (s.connectionState !=
               ConnectionState.done) {
@@ -649,23 +736,28 @@ class _BasicDetailState extends State<BasicDetail> {
 
           return ListView(
             padding: const EdgeInsets.all(18),
+
             children: [
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
                     maxWidth: 850,
                   ),
+
                   child: Column(
                     crossAxisAlignment:
                         CrossAxisAlignment.start,
+
                     children: [
                       Container(
                         padding: const EdgeInsets.all(22),
+
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: adaptiveSurface(context),
                           borderRadius:
                               BorderRadius.circular(24),
                         ),
+
                         child: ArticleBody(a),
                       ),
 
@@ -674,29 +766,37 @@ class _BasicDetailState extends State<BasicDetail> {
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(20),
+
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: adaptiveSurface(context),
                           borderRadius:
                               BorderRadius.circular(24),
                         ),
+
                         child: Column(
                           crossAxisAlignment:
                               CrossAxisAlignment.start,
+
                           children: [
                             Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.forum_outlined,
-                                  color: blue,
+                                  color: adaptiveBlue(context),
                                 ),
+
                                 const SizedBox(width: 10),
-                                Text(
-                                  'Komentar (${comments.length})',
-                                  style: const TextStyle(
-                                    fontSize: 21,
-                                    fontWeight:
-                                        FontWeight.bold,
-                                    color: ink,
+
+                                Expanded(
+                                  child: Text(
+                                    'Komentar (${comments.length})',
+
+                                    style: TextStyle(
+                                      fontSize: 21,
+                                      fontWeight:
+                                          FontWeight.bold,
+                                      color: adaptiveText(context),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -705,21 +805,26 @@ class _BasicDetailState extends State<BasicDetail> {
                             const SizedBox(height: 18),
 
                             if (comments.isEmpty)
-                              const Center(
+                              Center(
                                 child: Padding(
-                                  padding: EdgeInsets.all(20),
+                                  padding:
+                                      const EdgeInsets.all(20),
+
                                   child: Column(
                                     children: [
                                       Icon(
                                         Icons.chat_bubble_outline,
-                                        color: Colors.grey,
+                                        color: adaptiveMuted(context),
                                         size: 38,
                                       ),
-                                      SizedBox(height: 12),
+
+                                      const SizedBox(height: 12),
+
                                       Text(
                                         'Belum ada komentar.',
+
                                         style: TextStyle(
-                                          color: Colors.black54,
+                                          color: adaptiveMuted(context),
                                         ),
                                       ),
                                     ],
@@ -733,36 +838,52 @@ class _BasicDetailState extends State<BasicDetail> {
                                     const EdgeInsets.only(
                                   bottom: 12,
                                 ),
+
                                 decoration: BoxDecoration(
-                                  color: paper,
+                                  color: isDarkMode(context)
+                                      ? const Color(0xFF111827)
+                                      : paper,
+
                                   borderRadius:
                                       BorderRadius.circular(16),
                                 ),
+
                                 child: ListTile(
                                   contentPadding:
                                       const EdgeInsets.all(12),
-                                  leading: const CircleAvatar(
+
+                                  leading: CircleAvatar(
                                     backgroundColor:
-                                        Color(0xFFDBEAFE),
+                                        adaptiveSoftBlue(context),
+
                                     child: Icon(
                                       Icons.person_rounded,
-                                      color: blue,
+                                      color: adaptiveBlue(context),
                                     ),
                                   ),
+
                                   title: Text(
                                     str(m['name']),
-                                    style: const TextStyle(
-                                      fontWeight:
-                                          FontWeight.bold,
+
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: adaptiveText(context),
                                     ),
                                   ),
+
                                   subtitle: Padding(
                                     padding:
                                         const EdgeInsets.only(
                                       top: 5,
                                     ),
+
                                     child: Text(
                                       str(m['comment']),
+
+                                      style: TextStyle(
+                                        color: adaptiveMuted(context),
+                                        height: 1.5,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -796,20 +917,24 @@ class ArticleBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+
       children: [
         Container(
           padding: const EdgeInsets.symmetric(
             horizontal: 13,
             vertical: 7,
           ),
+
           decoration: BoxDecoration(
-            color: const Color(0xFFDBEAFE),
+            color: adaptiveSoftBlue(context),
             borderRadius: BorderRadius.circular(20),
           ),
+
           child: Text(
             str(a['category']).toUpperCase(),
-            style: const TextStyle(
-              color: blue,
+
+            style: TextStyle(
+              color: adaptiveBlue(context),
               fontWeight: FontWeight.bold,
               fontSize: 12,
               letterSpacing: 1,
@@ -821,10 +946,11 @@ class ArticleBody extends StatelessWidget {
 
         Text(
           str(a['title']),
-          style: const TextStyle(
+
+          style: TextStyle(
             fontSize: 30,
             fontWeight: FontWeight.w900,
-            color: ink,
+            color: adaptiveText(context),
             height: 1.25,
           ),
         ),
@@ -833,12 +959,15 @@ class ArticleBody extends StatelessWidget {
 
         Row(
           children: [
-            const CircleAvatar(
+            CircleAvatar(
               radius: 22,
-              backgroundColor: Color(0xFFDBEAFE),
+
+              backgroundColor:
+                  adaptiveSoftBlue(context),
+
               child: Icon(
                 Icons.person_rounded,
-                color: blue,
+                color: adaptiveBlue(context),
               ),
             ),
 
@@ -848,11 +977,13 @@ class ArticleBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment:
                     CrossAxisAlignment.start,
+
                 children: [
                   Text(
                     str(a['author']),
-                    style: const TextStyle(
-                      color: ink,
+
+                    style: TextStyle(
+                      color: adaptiveText(context),
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
@@ -862,10 +993,10 @@ class ArticleBody extends StatelessWidget {
 
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.calendar_today_outlined,
                         size: 13,
-                        color: Colors.grey,
+                        color: adaptiveMuted(context),
                       ),
 
                       const SizedBox(width: 6),
@@ -875,8 +1006,9 @@ class ArticleBody extends StatelessWidget {
                           str(a['created_at'])
                               .split(' ')
                               .first,
-                          style: const TextStyle(
-                            color: Colors.black54,
+
+                          style: TextStyle(
+                            color: adaptiveMuted(context),
                             fontSize: 12,
                           ),
                         ),
@@ -901,8 +1033,9 @@ class ArticleBody extends StatelessWidget {
         Container(
           width: 45,
           height: 4,
+
           decoration: BoxDecoration(
-            color: blue,
+            color: adaptiveBlue(context),
             borderRadius: BorderRadius.circular(10),
           ),
         ),
@@ -911,10 +1044,14 @@ class ArticleBody extends StatelessWidget {
 
         Text(
           str(a['content']),
-          style: const TextStyle(
+
+          style: TextStyle(
             fontSize: 17,
             height: 1.85,
-            color: Color(0xFF334155),
+
+            color: isDarkMode(context)
+                ? const Color(0xFFE2E8F0)
+                : const Color(0xFF334155),
           ),
         ),
 
