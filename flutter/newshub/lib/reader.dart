@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'api.dart';
 import 'ui.dart';
 
@@ -47,7 +49,6 @@ class _ReaderPageState extends State<ReaderPage> {
     future = Future.wait([
       api.list(widget.saved ? 'bookmarks' : 'articles'),
       api.list('categories'),
-
       if (!widget.explore && !widget.saved)
         loadTrending()
       else
@@ -1105,6 +1106,7 @@ class _BasicDetailState extends State<BasicDetail> {
 
 // ==========================================
 // ISI ARTIKEL
+// MODIFIKASI 5 - SHARE BERITA
 // ==========================================
 
 class ArticleBody extends StatelessWidget {
@@ -1115,11 +1117,234 @@ class ArticleBody extends StatelessWidget {
     super.key,
   });
 
+  // Informasi berita yang akan dibagikan
+  String get shareText {
+    return '''
+NEWSHUB DAILY
+
+${str(a['title'])}
+
+Kategori: ${str(a['category'])}
+Penulis: ${str(a['author'])}
+Tanggal: ${str(a['created_at']).split(' ').first}
+
+${str(a['content'])}
+
+Dibagikan melalui aplikasi NewsHub.
+''';
+  }
+
+  // Membagikan berita ke aplikasi lain
+  Future<void> shareArticle(BuildContext context) async {
+    try {
+      final renderObject = context.findRenderObject();
+
+      final box = renderObject is RenderBox
+          ? renderObject
+          : null;
+
+      await SharePlus.instance.share(
+        ShareParams(
+          text: shareText,
+          subject: str(a['title']),
+          sharePositionOrigin: box == null
+              ? null
+              : box.localToGlobal(Offset.zero) & box.size,
+        ),
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Tidak dapat membagikan berita. '
+            'Silakan gunakan tombol Salin Informasi.',
+          ),
+        ),
+      );
+    }
+  }
+
+  // Menyalin informasi berita
+  Future<void> copyArticle(BuildContext context) async {
+    try {
+      await Clipboard.setData(
+        ClipboardData(text: shareText),
+      );
+
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF16A34A),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          content: const Row(
+            children: [
+              Icon(
+                Icons.check_circle_outline,
+                color: Colors.white,
+              ),
+
+              SizedBox(width: 10),
+
+              Expanded(
+                child: Text(
+                  'Informasi berita berhasil disalin!',
+                  style: TextStyle(
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Gagal menyalin informasi berita.',
+          ),
+        ),
+      );
+    }
+  }
+
+  // Tampilan bagian Share Berita
+  Widget shareSection(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: adaptiveSoftBlue(context),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: adaptiveBlue(context).withOpacity(0.15),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: adaptiveBlue(context)
+                      .withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.share_rounded,
+                  color: adaptiveBlue(context),
+                  size: 24,
+                ),
+              ),
+
+              const SizedBox(width: 12),
+
+              Expanded(
+                child: Text(
+                  'Bagikan Berita',
+                  style: TextStyle(
+                    color: adaptiveText(context),
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 12),
+
+          Text(
+            'Bagikan informasi menarik ini kepada teman '
+            'dan orang terdekat Anda.',
+            style: TextStyle(
+              color: adaptiveMuted(context),
+              fontSize: 13,
+              height: 1.5,
+            ),
+          ),
+
+          const SizedBox(height: 18),
+
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              Builder(
+                builder: (buttonContext) {
+                  return FilledButton.icon(
+                    onPressed: () =>
+                        shareArticle(buttonContext),
+
+                    icon: const Icon(
+                      Icons.share_rounded,
+                      size: 19,
+                    ),
+
+                    label: const Text('Bagikan Berita'),
+
+                    style: FilledButton.styleFrom(
+                      backgroundColor: blue,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 16,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  );
+                },
+              ),
+
+              OutlinedButton.icon(
+                onPressed: () => copyArticle(context),
+
+                icon: const Icon(
+                  Icons.copy_rounded,
+                  size: 19,
+                ),
+
+                label: const Text('Salin Informasi'),
+
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: adaptiveBlue(context),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 16,
+                  ),
+                  side: BorderSide(
+                    color: adaptiveBlue(context),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Kategori berita
         Container(
           padding: const EdgeInsets.symmetric(
             horizontal: 13,
@@ -1142,6 +1367,7 @@ class ArticleBody extends StatelessWidget {
 
         const SizedBox(height: 16),
 
+        // Judul berita
         Text(
           str(a['title']),
           style: TextStyle(
@@ -1154,6 +1380,7 @@ class ArticleBody extends StatelessWidget {
 
         const SizedBox(height: 20),
 
+        // Informasi penulis dan tanggal
         Row(
           children: [
             CircleAvatar(
@@ -1210,11 +1437,27 @@ class ArticleBody extends StatelessWidget {
                 ],
               ),
             ),
+
+            // Tombol Share di bagian atas artikel
+            Builder(
+              builder: (buttonContext) {
+                return IconButton(
+                  onPressed: () =>
+                      shareArticle(buttonContext),
+                  tooltip: 'Bagikan Berita',
+                  icon: Icon(
+                    Icons.share_rounded,
+                    color: adaptiveBlue(context),
+                  ),
+                );
+              },
+            ),
           ],
         ),
 
         const SizedBox(height: 22),
 
+        // Gambar berita
         NewsImage(
           str(a['image_url']),
           height: 260,
@@ -1233,6 +1476,7 @@ class ArticleBody extends StatelessWidget {
 
         const SizedBox(height: 18),
 
+        // Isi berita
         Text(
           str(a['content']),
           style: TextStyle(
@@ -1243,6 +1487,11 @@ class ArticleBody extends StatelessWidget {
                 : const Color(0xFF334155),
           ),
         ),
+
+        const SizedBox(height: 24),
+
+        // MODIFIKASI 5 - SHARE BERITA
+        shareSection(context),
 
         const SizedBox(height: 24),
       ],
