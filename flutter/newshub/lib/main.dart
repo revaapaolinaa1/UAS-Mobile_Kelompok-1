@@ -30,18 +30,12 @@ class _NewsHubState extends State<NewsHub> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'NewsHub',
-
-      // Tema Light Mode
+themeAnimationDuration: Duration.zero,
       theme: newsTheme,
-
-      // Tema Dark Mode
       darkTheme: newsDarkTheme,
-
-      // Menentukan tema yang sedang digunakan
       themeMode: isDarkMode
           ? ThemeMode.dark
           : ThemeMode.light,
-
       home: Hub(
         isDarkMode: isDarkMode,
         onToggleTheme: toggleTheme,
@@ -81,6 +75,8 @@ class _HubState extends State<Hub> {
         builder: (_) => const AuthPage(),
       ),
     );
+
+    if (!mounted) return false;
 
     if (ok == true) {
       changed();
@@ -157,13 +153,17 @@ class _HubState extends State<Hub> {
     } else {
       // Navigasi Guest dan Member
       add(
-        ReaderPage(openArticle: openArticle),
+        ReaderPage(
+          key: const ValueKey('beranda'),
+          openArticle: openArticle,
+        ),
         Icons.home_outlined,
         'Beranda',
       );
 
       add(
         ReaderPage(
+          key: const ValueKey('eksplorasi'),
           openArticle: openArticle,
           explore: true,
         ),
@@ -175,6 +175,7 @@ class _HubState extends State<Hub> {
       if (api.member) {
         add(
           ReaderPage(
+            key: const ValueKey('tersimpan'),
             openArticle: openArticle,
             saved: true,
           ),
@@ -205,7 +206,9 @@ class _HubState extends State<Hub> {
       }
     }
 
-    final selected = tab < pages.length ? tab : 0;
+    final selected = tab >= 0 && tab < pages.length
+        ? tab
+        : 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -223,7 +226,6 @@ class _HubState extends State<Hub> {
           if (api.admin)
             IconButton(
               tooltip: 'Kelola member',
-
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -231,12 +233,10 @@ class _HubState extends State<Hub> {
                     appBar: AppBar(
                       title: const Text('Member'),
                     ),
-
                     body: const ManagePage('members'),
                   ),
                 ),
               ),
-
               icon: const Icon(Icons.people_outline),
             ),
 
@@ -248,20 +248,14 @@ class _HubState extends State<Hub> {
 
             onPressed: widget.onToggleTheme,
 
-            icon: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
+            icon: Icon(
+              widget.isDarkMode
+                  ? Icons.light_mode_rounded
+                  : Icons.dark_mode_rounded,
 
-              child: Icon(
-                widget.isDarkMode
-                    ? Icons.light_mode_rounded
-                    : Icons.dark_mode_rounded,
-
-                key: ValueKey(widget.isDarkMode),
-
-                color: widget.isDarkMode
-                    ? Colors.amber
-                    : const Color(0xFF2563EB),
-              ),
+              color: widget.isDarkMode
+                  ? Colors.amber
+                  : const Color(0xFF2563EB),
             ),
           ),
 
@@ -273,17 +267,16 @@ class _HubState extends State<Hub> {
       ),
 
       // Menampilkan halaman yang dipilih
-      body: KeyedSubtree(
-        key: ValueKey('${api.role}-$selected'),
-        child: pages[selected],
-      ),
+      body: pages[selected],
 
       // Navigasi bagian bawah
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected,
 
         onDestinationSelected: (i) {
-          setState(() => tab = i);
+          if (i != selected) {
+            setState(() => tab = i);
+          }
         },
 
         destinations: destinations,

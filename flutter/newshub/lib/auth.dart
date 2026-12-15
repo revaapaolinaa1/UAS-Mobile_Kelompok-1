@@ -12,11 +12,13 @@ class AuthPage extends StatefulWidget {
 class _AuthPageState extends State<AuthPage> {
   final form = GlobalKey<FormState>();
 
-  final name = TextEditingController(),
-      email = TextEditingController(),
-      pass = TextEditingController();
+  final name = TextEditingController();
+  final email = TextEditingController();
+  final pass = TextEditingController();
 
-  bool register = false, busy = false, hidden = true;
+  bool register = false;
+  bool busy = false;
+  bool hidden = true;
 
   @override
   void dispose() {
@@ -28,7 +30,8 @@ class _AuthPageState extends State<AuthPage> {
 
   // Proses Login dan Register
   Future<void> submit() async {
-    if (!form.currentState!.validate()) return;
+    if (busy) return;
+    if (form.currentState?.validate() != true) return;
 
     setState(() => busy = true);
 
@@ -64,7 +67,9 @@ class _AuthPageState extends State<AuthPage> {
     } catch (e) {
       if (mounted) notice(context, e);
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() => busy = false);
+      }
     }
   }
 
@@ -336,10 +341,12 @@ class _AuthPageState extends State<AuthPage> {
                     TextButton(
                       onPressed: busy
                           ? null
-                          : () => setState(() {
+                          : () {
+                              setState(() {
                                 register = !register;
                                 form.currentState?.reset();
-                              }),
+                              });
+                            },
 
                       style: TextButton.styleFrom(
                         foregroundColor:
@@ -397,25 +404,30 @@ class _ProfilePageState extends State<ProfilePage> {
 
   // Proses Logout
   Future<void> logout() async {
+    if (busy) return;
+
     setState(() => busy = true);
 
     try {
       await api.logout();
+
+      if (!mounted) return;
+
+      widget.changed();
     } catch (e) {
       if (mounted) notice(context, e);
     } finally {
       if (mounted) {
         setState(() => busy = false);
-        widget.changed();
       }
     }
   }
 
   // Edit nama pengguna
   Future<void> edit() async {
-    final ctrl = TextEditingController(
-      text: str(api.user?['name']),
-    );
+    if (busy) return;
+
+    String newName = str(api.user?['name']);
 
     final value = await showDialog<String>(
       context: context,
@@ -436,8 +448,12 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
         ),
 
-        content: TextField(
-          controller: ctrl,
+        content: TextFormField(
+          initialValue: newName,
+
+          onChanged: (value) {
+            newName = value;
+          },
 
           style: TextStyle(
             color: adaptiveText(d),
@@ -477,8 +493,9 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
 
           FilledButton(
-            onPressed: () =>
-                Navigator.pop(d, ctrl.text),
+            onPressed: () {
+              Navigator.pop(d, newName.trim());
+            },
 
             child: const Text('Simpan'),
           ),
@@ -488,13 +505,19 @@ class _ProfilePageState extends State<ProfilePage> {
 
     if (value == null || !mounted) return;
 
+    // Validasi nama
+    if (value.trim().length < 2) {
+      notice(context, 'Masukkan nama lengkap yang valid');
+      return;
+    }
+
     setState(() => busy = true);
 
     try {
       final r = await api.request(
         'PUT',
         'profile',
-        body: {'name': value},
+        body: {'name': value.trim()},
       );
 
       api.user = Map<String, dynamic>.from(
@@ -507,7 +530,9 @@ class _ProfilePageState extends State<ProfilePage> {
     } catch (e) {
       if (mounted) notice(context, e);
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() => busy = false);
+      }
     }
   }
 
@@ -615,12 +640,13 @@ class _ProfilePageState extends State<ProfilePage> {
         const SizedBox(height: 10),
 
         // Tombol Logout
-        FilledButton.tonalIcon(
+        ElevatedButton.icon(
           onPressed: busy ? null : logout,
 
-          style: FilledButton.styleFrom(
+          style: ElevatedButton.styleFrom(
             backgroundColor: adaptiveSoftBlue(context),
             foregroundColor: adaptiveBlue(context),
+            elevation: 0,
 
             minimumSize: const Size(0, 48),
 
