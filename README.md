@@ -25,7 +25,7 @@ dengan tiga hak akses, yaitu Guest, Member, dan Admin.
 - Berhasil mengimpor file schema.sql.
 - Database newshub_rbac berhasil dibuat.
 - Sebanyak 18 query SQL berhasil dijalankan.
-- Berhasil membuat 7 tabel database:
+- Berhasil membuat 7 tabel database awal:
   - users
   - sessions
   - categories
@@ -34,7 +34,7 @@ dengan tiga hak akses, yaitu Guest, Member, dan Admin.
   - reactions
   - bookmarks
 - Pengujian SHOW TABLES berhasil.
-- Tabel users berisi 2 data pengguna.
+- Tabel users berisi 2 data pengguna awal.
 
 Status: Tahap 1 selesai.
 
@@ -102,9 +102,12 @@ Status: Tahap 6 selesai.
 
 # Modifikasi dan Penyempurnaan Aplikasi
 
-Seluruh modifikasi dilakukan pada branch:
+Modifikasi awal dilakukan pada branch:
 
-feature/modiifkasi-newshub
+`feature/modiifkasi-newshub`
+
+Branch tersebut telah digabungkan ke branch main.
+Pengembangan selanjutnya dilakukan pada branch main.
 
 ## Modifikasi 1 - Redesign UI dan Tema NewsHub
 
@@ -198,12 +201,15 @@ Commit: a4977e4
 Status: Dashboard berhasil dijalankan dan di-push.
 Bagian berita terpopuler masih memiliki kendala API.
 
-### Modifikasi 7 – Reply dan Like Comment
+Commit: dfca1d2
+
+## Modifikasi 7 - Reply dan Like Comment
 
 Menambahkan fitur interaksi komentar untuk meningkatkan
 kenyamanan pengguna dalam berdiskusi pada berita.
 
-Fitur yang ditambahkan:
+### Fitur yang Ditambahkan
+
 - Membalas komentar seperti Instagram.
 - Menampilkan mention nama pengguna yang dibalas.
 - Menampilkan dan menyembunyikan balasan komentar.
@@ -214,18 +220,173 @@ Fitur yang ditambahkan:
 - Menyimpan balasan dan like komentar ke database MySQL.
 - Mendukung tampilan Light Mode dan Dark Mode.
 
-File yang dimodifikasi:
+### File yang Dimodifikasi
+
 - backend/schema.sql
+- backend/migrations/007_comment_replies_likes.sql
 - backend/newshub_api/interaction.php
 - flutter/newshub/lib/api.dart
 - flutter/newshub/lib/member.dart
 
-Perubahan database:
+### Perubahan Database
+
 - Penambahan kolom parent_id pada tabel comments.
 - Penambahan tabel comment_likes.
+- Penambahan relasi komentar dengan balasan komentar.
+- Penambahan relasi like komentar dengan pengguna.
 
+Status: Selesai, berhasil diuji, dan di-push.
 
-Commit: dfca1d2
+Commit: d8098a4
+
+## Modifikasi 8 - Validasi dan Konfirmasi Password
+
+Menambahkan validasi password untuk mengurangi kesalahan
+pengisian password pada halaman login dan register.
+
+### Fitur yang Ditambahkan
+
+- Menambahkan kolom konfirmasi password pada login.
+- Menambahkan kolom konfirmasi password pada register.
+- Memvalidasi panjang password minimal 8 karakter.
+- Memastikan password dan konfirmasi password sama.
+- Menambahkan ikon untuk menampilkan dan menyembunyikan password.
+- Menampilkan informasi kesesuaian password.
+- Mencegah pengiriman form apabila password tidak sesuai.
+- Mendukung tampilan Light Mode dan Dark Mode.
+
+### File yang Dimodifikasi
+
+- flutter/newshub/lib/auth.dart
+
+Modifikasi ini tidak memerlukan perubahan struktur database.
+Konfirmasi password hanya digunakan untuk validasi pada Flutter.
+
+Status: Kode selesai dibuat.
+Pengujian menyeluruh masih perlu dikonfirmasi.
+
+## Modifikasi 9 - Multiple Image Slider
+
+Menambahkan fitur beberapa foto dalam satu berita
+agar pengguna dapat melihat lebih banyak gambar
+pada halaman detail berita.
+
+### Fitur yang Ditambahkan
+
+- Menampilkan beberapa foto dalam satu berita.
+- Menggunakan PageView pada Flutter.
+- Mendukung pergeseran foto ke kanan dan kiri.
+- Menambahkan tombol navigasi foto.
+- Menambahkan indikator titik pada slider.
+- Menampilkan nomor dan jumlah foto.
+- Mendukung berita yang hanya memiliki satu foto.
+- Menambahkan kolom foto tambahan pada halaman admin.
+- Menambahkan tombol Tambah Foto.
+- Menambahkan tombol hapus foto tambahan.
+- Menampilkan preview slide sebelum berita diterbitkan.
+- Menambahkan validasi URL foto.
+- Menyimpan foto tambahan ke database MySQL.
+- Menghapus tulisan petunjuk geser agar tampilan lebih bersih.
+- Mendukung tampilan Light Mode dan Dark Mode.
+
+### File yang Dimodifikasi
+
+- backend/schema.sql
+- backend/migrations/009_article_images.sql
+- backend/newshub_api/news.php
+- flutter/newshub/lib/api.dart
+- flutter/newshub/lib/reader.dart
+- flutter/newshub/lib/admin.dart
+
+### Perubahan Database
+
+Menambahkan tabel article_images dengan atribut:
+
+| Atribut | Keterangan |
+|---------|------------|
+| id | Primary key foto |
+| article_id | Foreign key berita |
+| image_url | URL foto tambahan |
+| sort_order | Urutan foto |
+| created_at | Waktu penambahan foto |
+
+Foto utama tetap disimpan pada kolom image_url
+di tabel articles. Foto tambahan disimpan pada
+tabel article_images.
+
+Status: Selesai.
+Slide foto berhasil ditampilkan pada seluruh kategori berita.
+
+## Modifikasi 10 - Penambahan dan Penyempurnaan Konten Berita
+
+Menambahkan konten berita pada kategori yang sebelumnya
+belum memiliki artikel serta melengkapi foto pada berita
+yang sudah tersedia.
+
+### Perubahan yang Dilakukan
+
+- Menambahkan berita kategori Olahraga.
+- Menambahkan berita kategori Gaya Hidup.
+- Melengkapi foto berita kategori Teknologi.
+- Melengkapi foto berita kategori Pendidikan.
+- Melengkapi foto berita kategori Kesehatan.
+- Menambahkan foto slide pada seluruh kategori.
+- Memperbarui data awal pada file schema.sql.
+
+### Daftar Berita Awal
+
+| Kategori | Judul Berita | Jumlah Foto |
+|----------|--------------|-------------|
+| Teknologi | AI dan masa depan pembelajaran | 3 |
+| Pendidikan | Ruang belajar dan budaya membaca | 3 |
+| Kesehatan | Aktif bergerak di tengah kesibukan kuliah | 3 |
+| Olahraga | Manfaat Olahraga Rutin bagi Kesehatan Mahasiswa | 3 |
+| Gaya Hidup | Tips Mengatur Keuangan Bulanan bagi Mahasiswa Kos | 3 |
+
+Data awal pada schema.sql menyediakan lima berita,
+lima foto utama, dan sepuluh foto tambahan.
+
+Status: Selesai.
+Seluruh kategori telah memiliki berita dengan slide foto.
+
+---
+
+## Perbaikan Bug dan Penyempurnaan Sistem
+
+### Perbaikan CORS
+
+- Menyesuaikan konfigurasi CORS pada REST API PHP.
+- Mendukung perubahan port localhost pada Flutter Web.
+- Mengizinkan origin localhost dan 127.0.0.1 untuk pengembangan lokal.
+
+Commit: b4da386
+
+### Perbaikan Autentikasi
+
+- Memperbaiki kode autentikasi.
+- Memperbaiki kode utama aplikasi.
+- Menyesuaikan proses login dan navigasi pengguna.
+
+Commit: 16f8bd6
+
+### Perbaikan Tampilan Kategori Admin
+
+- Memperbaiki tampilan daftar kategori yang sebelumnya kosong.
+- Menambahkan pembungkus Material pada ListTile.
+- Menyesuaikan keterangan pada kartu kategori.
+- Mempertahankan fitur tambah, edit, dan hapus kategori.
+
+Status: Berhasil.
+Seluruh nama kategori kembali ditampilkan pada halaman admin.
+
+### Penyempurnaan Tampilan Slide Foto
+
+- Menghapus tulisan Geser untuk melihat foto lainnya.
+- Menghilangkan ikon petunjuk geser.
+- Mempertahankan tombol navigasi foto.
+- Mempertahankan indikator titik dan jumlah foto.
+
+Status: Berhasil.
 
 ---
 
@@ -235,19 +396,27 @@ Commit: dfca1d2
 
 - Melihat daftar berita.
 - Membaca detail berita.
+- Melihat slide foto berita.
 - Mencari berita.
 - Melihat kategori berita.
 - Melakukan login dan registrasi.
+- Mengubah tema aplikasi.
 
 ### Member
 
 - Mengakses fitur portal berita.
 - Memberikan like dan dislike.
 - Memberikan komentar.
+- Membalas komentar.
+- Memberikan like dan unlike pada komentar.
+- Melihat jumlah like komentar.
+- Menampilkan dan menyembunyikan balasan komentar.
 - Menyimpan berita.
 - Melihat berita tersimpan.
+- Melihat slide foto berita.
 - Mengakses profil.
 - Membagikan berita.
+- Mengubah tema aplikasi.
 
 ### Admin
 
@@ -255,13 +424,21 @@ Commit: dfca1d2
 - Melihat statistik portal.
 - Melihat grafik statistik.
 - Menambah, mengedit, dan menghapus berita.
+- Menambahkan beberapa foto pada berita.
+- Menghapus foto tambahan.
+- Melihat preview slide foto berita.
 - Mengelola kategori berita.
 - Mengelola member.
 - Melakukan moderasi komentar.
+- Mengubah tema aplikasi.
 
 ---
 
 ## Struktur Database
+
+Database yang digunakan adalah newshub_rbac.
+
+Setelah dilakukan modifikasi, database memiliki sembilan tabel.
 
 | Tabel | Keterangan |
 |-------|------------|
@@ -269,26 +446,128 @@ Commit: dfca1d2
 | sessions | Menyimpan sesi autentikasi |
 | categories | Menyimpan kategori berita |
 | articles | Menyimpan data berita |
-| comments | Menyimpan komentar |
-| reactions | Menyimpan like dan dislike |
+| comments | Menyimpan komentar dan balasan |
+| reactions | Menyimpan like dan dislike berita |
 | bookmarks | Menyimpan berita tersimpan |
+| comment_likes | Menyimpan like pada komentar |
+| article_images | Menyimpan foto tambahan berita |
+
+## Data Awal Database
+
+| Data | Jumlah |
+|------|--------|
+| Tabel | 9 |
+| Akun demo | 2 |
+| Kategori | 5 |
+| Berita | 5 |
+| Foto utama | 5 |
+| Foto tambahan | 10 |
+| Total foto | 15 |
+
+Jumlah tersebut merupakan data awal yang disediakan
+pada schema.sql untuk instalasi baru.
+
+## Struktur Project
+
+```text
+UAS-Mobile_Kelompok-1/
+├── backend/
+│   ├── migrations/
+│   │   ├── 007_comment_replies_likes.sql
+│   │   └── 009_article_images.sql
+│   ├── newshub_api/
+│   └── schema.sql
+├── flutter/
+│   └── newshub/
+│       ├── lib/
+│       │   ├── admin.dart
+│       │   ├── api.dart
+│       │   ├── auth.dart
+│       │   ├── main.dart
+│       │   ├── member.dart
+│       │   ├── reader.dart
+│       │   └── ui.dart
+│       └── pubspec.yaml
+├── README.md
+└── TESTING_REPORT.md
+```
+
+---
 
 ## Cara Menjalankan Aplikasi
 
-1. Jalankan Laragon.
-2. Aktifkan Apache dan MySQL.
-3. Buka phpMyAdmin.
-4. Buat database newshub_rbac jika belum tersedia.
-5. Impor file schema.sql untuk instalasi baru.
-6. Pastikan konfigurasi backend sesuai dengan database.
-7. Buka folder flutter/newshub.
-8. Jalankan perintah berikut:
+### 1. Menyiapkan Backend
 
-    flutter pub get
+- Jalankan Laragon.
+- Aktifkan Apache dan MySQL.
+- Pastikan folder backend dapat diakses melalui localhost.
+- Buka phpMyAdmin.
+- Impor file backend/schema.sql untuk instalasi baru.
+- Pastikan konfigurasi koneksi PHP sesuai dengan database.
+- Pastikan URL REST API pada api.dart sesuai dengan lokasi backend.
 
-9. Jalankan aplikasi menggunakan Chrome:
+### 2. Memperbarui Database Lama
 
-    flutter run -d chrome --web-port=50317
+Untuk database lama yang belum memiliki fitur terbaru,
+jalankan file migrasi sesuai kebutuhan:
+
+- 007_comment_replies_likes.sql
+- 009_article_images.sql
+
+Jangan menjalankan kembali migrasi yang sudah diterapkan.
+Lakukan backup database sebelum menjalankan migrasi.
+
+File schema.sql terbaru digunakan untuk instalasi baru
+dan sudah mencakup struktur sembilan tabel serta data awal berita.
+
+### 3. Menyiapkan Flutter
+
+Buka terminal pada folder flutter/newshub.
+
+Jalankan perintah:
+
+```bash
+flutter pub get
+```
+
+### 4. Menjalankan Flutter Web
+
+```bash
+flutter run -d chrome
+```
+
+Atau menggunakan port tertentu:
+
+```bash
+flutter run -d chrome --web-port=50317
+```
+
+### 5. Menjalankan Flutter Windows
+
+```bash
+flutter run -d windows
+```
+
+Pastikan perangkat pengembangan Windows sudah memenuhi
+persyaratan Flutter Desktop.
+
+### 6. Menyesuaikan URL API
+
+Jika lokasi backend berbeda, gunakan parameter API_URL.
+
+Contoh:
+
+```bash
+flutter run -d chrome --dart-define=API_URL=http://localhost/UAS-Mobile_Kelompok-1/backend/newshub_api/index.php
+```
+
+Sesuaikan URL tersebut dengan lokasi backend masing-masing.
+
+Konfigurasi database dan CORS yang digunakan ditujukan
+untuk lingkungan pengembangan dan praktikum lokal,
+bukan untuk penggunaan produksi.
+
+---
 
 ## Riwayat Commit Modifikasi
 
@@ -301,6 +580,14 @@ Commit: dfca1d2
 | d177b6c | Melengkapi tampilan Trending News |
 | a4977e4 | Menambahkan fitur Share Berita |
 | dfca1d2 | Penyempurnaan Dashboard Admin |
+| b4da386 | Perbaikan konfigurasi CORS |
+| 16f8bd6 | Perbaikan autentikasi dan main aplikasi |
+| d8098a4 | Reply dan Like Comment |
+
+Modifikasi 8, 9, dan 10 akan dicatat pada riwayat commit
+setelah proses commit dan push selesai.
+
+---
 
 ## Hasil Pengujian Dashboard Admin
 
@@ -318,21 +605,61 @@ Commit: dfca1d2
 | Tampilan Dashboard Light Mode | PASS |
 | Menampilkan berita terpopuler | FAIL |
 
-Pengujian PASS di atas berdasarkan hasil tampilan aplikasi.
-Pengujian fungsi lainnya dicatat pada laporan pengujian.
+## Hasil Pengujian Modifikasi Terbaru
+
+| Pengujian | Status |
+|-----------|--------|
+| Membalas komentar | PASS |
+| Memberikan like pada komentar | PASS |
+| Membatalkan like komentar | PASS |
+| Menampilkan slide foto berita | PASS |
+| Menambahkan foto berita | PASS |
+| Menampilkan slide kategori Teknologi | PASS |
+| Menampilkan slide kategori Pendidikan | PASS |
+| Menampilkan slide kategori Kesehatan | PASS |
+| Menampilkan slide kategori Olahraga | PASS |
+| Menampilkan slide kategori Gaya Hidup | PASS |
+| Menambahkan berita Olahraga | PASS |
+| Menambahkan berita Gaya Hidup | PASS |
+| Menampilkan daftar kategori admin | PASS |
+| Menghilangkan tulisan petunjuk geser | PASS |
+| Validasi konfirmasi password login | Belum dikonfirmasi |
+| Validasi konfirmasi password register | Belum dikonfirmasi |
+| Pengujian fitur berbagi berita | Belum dikonfirmasi |
+
+Pengujian PASS didasarkan pada hasil pengujian dan tampilan
+aplikasi selama proses pengembangan.
+
+Laporan pengujian lebih lengkap tersedia pada:
+
+`TESTING_REPORT.md`
+
+## Kendala yang Masih Tersedia
+
+- Endpoint Trending News pada backend lokal masih memerlukan perbaikan.
+- Pengujian menyeluruh terhadap fitur Share Berita masih perlu dikonfirmasi.
+- Pengujian validasi konfirmasi password masih perlu dikonfirmasi.
+- Data awal schema.sql terbaru perlu diuji pada instalasi database baru.
+- Foto berita menggunakan URL eksternal sehingga memerlukan koneksi internet.
 
 ## Kesimpulan
 
 Aplikasi NewsHub telah melalui enam tahap pembuatan
-dan enam tahap modifikasi. Penyempurnaan dilakukan
-pada antarmuka, tema aplikasi, fitur berbagi berita,
-serta Dashboard Admin.
+dan sepuluh tahap modifikasi.
 
-Seluruh kode modifikasi telah diunggah ke GitHub.
-Fitur Trending News masih memerlukan perbaikan
-pada endpoint backend lokal.
+Penyempurnaan dilakukan pada desain antarmuka, tema aplikasi,
+fitur berbagi berita, Dashboard Admin, interaksi komentar,
+validasi password, multiple image slider, serta penambahan
+konten pada seluruh kategori berita.
+
+Aplikasi mendukung tiga hak akses pengguna dengan fitur
+yang disesuaikan berdasarkan role masing-masing.
+Pengembangan dilakukan untuk meningkatkan kenyamanan
+pengguna dalam membaca berita dan mengelola konten.
+
+Modifikasi terbaru telah diterapkan pada project lokal
+dan akan diunggah ke GitHub setelah proses finalisasi.
 
 ## Repository
 
 https://github.com/revaapaolinaa1/UAS-Mobile_Kelompok-1
-

@@ -1,6 +1,134 @@
 <?php
 
+// ==========================================
+// MODIFIKASI 9: MULTIPLE IMAGE SLIDER
+// ==========================================
+
+// Mengambil seluruh foto berita
+function newsImages($db, $articleId, $cover = null) {
+
+    $images = [];
+
+    // Foto utama tetap menjadi foto pertama
+    if (!empty($cover)) {
+        $images[] = $cover;
+    }
+
+    // Mengambil foto tambahan
+    $rows = query(
+        $db,
+        'SELECT image_url FROM article_images
+         WHERE article_id=?
+         ORDER BY sort_order ASC, id ASC',
+        [$articleId]
+    )->fetchAll();
+
+    foreach ($rows as $row) {
+
+        $url = $row['image_url'];
+
+        if (!empty($url) && !in_array($url, $images, true)) {
+            $images[] = $url;
+        }
+    }
+
+    return $images;
+}
+
+// Validasi foto tambahan
+function newsImageFields($data) {
+
+    $images = $data['images'] ?? [];
+
+    if (!is_array($images)) {
+        reply(422, [
+            'message' => 'Format foto berita tidak valid'
+        ]);
+    }
+
+    $result = [];
+
+    foreach ($images as $url) {
+
+        if (!is_string($url)) {
+            reply(422, [
+                'message' => 'URL foto tidak valid'
+            ]);
+        }
+
+        $url = trim($url);
+
+        if ($url === '') {
+            continue;
+        }
+
+        if (
+            mb_strlen($url) > 500 ||
+            !filter_var($url, FILTER_VALIDATE_URL) ||
+            !in_array(
+                strtolower(parse_url($url, PHP_URL_SCHEME) ?? ''),
+                ['http', 'https'],
+                true
+            )
+        ) {
+            reply(422, [
+                'message' => 'Masukkan URL foto HTTP atau HTTPS yang valid'
+            ]);
+        }
+
+        if (!in_array($url, $result, true)) {
+            $result[] = $url;
+        }
+    }
+
+    return $result;
+}
+
+// Menyimpan foto tambahan
+function saveNewsImages($db, $articleId, $images) {
+
+    // Menghapus daftar foto tambahan sebelumnya
+    query(
+        $db,
+        'DELETE FROM article_images WHERE article_id=?',
+        [$articleId]
+    );
+
+    // Menyimpan foto sesuai urutan slide
+    foreach ($images as $index => $url) {
+
+        query(
+            $db,
+            'INSERT INTO article_images
+             (article_id, image_url, sort_order)
+             VALUES (?, ?, ?)',
+            [
+                $articleId,
+                $url,
+                $index + 1
+            ]
+        );
+    }
+}
+
+// Menambahkan daftar foto ke data berita
+function newsWithImages($db, $articleId) {
+
+    $a = article($db, $articleId);
+
+    $a['images'] = newsImages(
+        $db,
+        $articleId,
+        $a['image_url'] ?? null
+    );
+
+    return $a;
+}
+
+// ==========================================
 // TRENDING NEWS
+// ==========================================
+
 if ($action === 'trending' && $method === 'GET') {
 
     $data = query(
@@ -12,7 +140,10 @@ if ($action === 'trending' && $method === 'GET') {
     reply(200, ['data' => $data]);
 }
 
+// ==========================================
 // PENGELOLAAN BERITA
+// ==========================================
+
 if ($action === 'articles') {
 
     if ($method === 'GET') {
@@ -20,7 +151,8 @@ if ($action === 'articles') {
         // Mengambil detail berita
         if ($id > 0) {
 
-            $a = article($db, $id);
+            $a = newsWithImages($db, $id);
+
             $u = currentUser($db, true);
 
             $a['my_reaction'] = null;
@@ -58,28 +190,61 @@ if ($action === 'articles') {
     // Hak akses khusus admin
     $u = requireRole($db, 'admin');
 
-    // Tambah berita
+    // ======================================
+    // TAMBAH BERITA
+    // ======================================
+
     if ($method === 'POST') {
 
-        $f = articleFields($db, input());
+        $data = input();
 
-        query(
-            $db,
-            'INSERT INTO articles
-             (category_id,title,content,image_url,author_id)
-             VALUES(?,?,?,?,?)',
-            array_merge($f, [$u['id']])
-        );
+        $f = articleFields($db, $data);
+
+        $images = newsImageFields($data);
+
+        try {
+
+            $db->beginTransaction();
+
+            // Menyimpan berita utama
+            query(
+                $db,
+                'INSERT INTO articles
+                 (category_id,title,content,image_url,author_id)
+                 VALUES(?,?,?,?,?)',
+                array_merge($f, [$u['id']])
+            );
+
+            $articleId = (int) $db->lastInsertId();
+
+            // Menyimpan foto tambahan
+            saveNewsImages(
+                $db,
+                $articleId,
+                $images
+            );
+
+            $db->commit();
+
+        } catch (Throwable $e) {
+
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+
+            throw $e;
+        }
 
         reply(201, [
-            'data' => article(
+            'data' => newsWithImages(
                 $db,
-                (int) $db->lastInsertId()
+                $articleId
             )
         ]);
     }
 
     if ($id < 1) {
+
         reply(422, [
             'message' => 'ID berita wajib'
         ]);
@@ -87,27 +252,72 @@ if ($action === 'articles') {
 
     article($db, $id);
 
-    // Edit berita
+    // ======================================
+    // EDIT BERITA
+    // ======================================
+
     if ($method === 'PUT') {
 
-        query(
-            $db,
-            'UPDATE articles
-             SET category_id=?,title=?,content=?,image_url=?
-             WHERE id=?',
-            array_merge(
-                articleFields($db, input()),
-                [$id]
-            )
-        );
+        $data = input();
+
+        $f = articleFields($db, $data);
+
+        $hasImages = array_key_exists('images', $data);
+
+        $images = $hasImages
+            ? newsImageFields($data)
+            : [];
+
+        try {
+
+            $db->beginTransaction();
+
+            // Memperbarui data berita
+            query(
+                $db,
+                'UPDATE articles
+                 SET category_id=?,title=?,content=?,image_url=?
+                 WHERE id=?',
+                array_merge(
+                    $f,
+                    [$id]
+                )
+            );
+
+            // Memperbarui foto tambahan jika dikirim
+            if ($hasImages) {
+
+                saveNewsImages(
+                    $db,
+                    $id,
+                    $images
+                );
+            }
+
+            $db->commit();
+
+        } catch (Throwable $e) {
+
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+
+            throw $e;
+        }
 
         reply(200, [
-            'data' => article($db, $id)
+            'data' => newsWithImages($db, $id)
         ]);
     }
 
-    // Hapus berita
+    // ======================================
+    // HAPUS BERITA
+    // ======================================
+
     if ($method === 'DELETE') {
+
+        // Foto tambahan otomatis terhapus
+        // melalui ON DELETE CASCADE
 
         query(
             $db,
@@ -121,7 +331,10 @@ if ($action === 'articles') {
     }
 }
 
+// ==========================================
 // PENGELOLAAN KATEGORI
+// ==========================================
+
 if ($action === 'categories') {
 
     // Mengambil daftar kategori
@@ -146,6 +359,7 @@ if ($action === 'categories') {
             mb_strlen($name) < 2 ||
             mb_strlen($name) > 60
         ) {
+
             reply(422, [
                 'message' => 'Nama kategori 2–60 karakter'
             ]);
@@ -159,6 +373,7 @@ if ($action === 'categories') {
                 [$id]
             )->fetch()
         ) {
+
             reply(404, [
                 'message' => 'Kategori tidak ditemukan'
             ]);
@@ -186,6 +401,7 @@ if ($action === 'categories') {
         } catch (PDOException $e) {
 
             if (($e->errorInfo[1] ?? 0) == 1062) {
+
                 reply(409, [
                     'message' => 'Kategori sudah ada'
                 ]);
@@ -214,6 +430,7 @@ if ($action === 'categories') {
         } catch (PDOException $e) {
 
             if (($e->errorInfo[1] ?? 0) == 1451) {
+
                 reply(409, [
                     'message' => 'Kategori masih dipakai berita'
                 ]);
@@ -223,6 +440,7 @@ if ($action === 'categories') {
         }
 
         if (!$s->rowCount()) {
+
             reply(404, [
                 'message' => 'Kategori tidak ditemukan'
             ]);

@@ -1905,7 +1905,100 @@ class _ArticleEditorState
     text: str(widget.row?['image_url']),
   );
 
+  final extraImages = <TextEditingController>[];
+  final removedImages = <TextEditingController>[];
   late Future<List<Json>> cats;
+
+  Future<List<Json>> loadData() async {
+    final rows = await api.list('categories');
+    if (widget.row != null) {
+      final article = await api.detail(number(widget.row!['id']));
+      if (!article.containsKey('images')) {
+        throw Exception('API foto tambahan belum tersedia. Periksa news.php.');
+      }
+      if (mounted) {
+        title.text = str(article['title']);
+        content.text = str(article['content']);
+        image.text = str(article['image_url']);
+        category = number(article['category_id']);
+        removedImages.addAll(extraImages);
+        extraImages.clear();
+        for (final url in api.articleImages(article)) {
+          if (url != image.text.trim()) {
+            extraImages.add(TextEditingController(text: url));
+          }
+        }
+      }
+    }
+    return rows;
+  }
+
+  String? validateImage(String? value) {
+    final url = (value ?? '').trim();
+    if (url.isEmpty) return null;
+    final uri = Uri.tryParse(url);
+    if (url.length > 500 || uri == null || uri.host.isEmpty ||
+        !['http', 'https'].contains(uri.scheme)) {
+      return 'Masukkan URL HTTP/HTTPS yang valid (maksimal 500 karakter)';
+    }
+    return null;
+  }
+
+  List<String> get allImages => [image.text, ...extraImages.map((c) => c.text)]
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty && validateImage(s) == null)
+      .toSet().toList();
+
+  Widget photoField(TextEditingController controller, String label) {
+    return TextFormField(
+      controller: controller,
+      enabled: !busy,
+      maxLength: 500,
+      keyboardType: TextInputType.url,
+      decoration: adminInput(context, label, icon: Icons.image_outlined),
+      style: TextStyle(color: adaptiveText(context)),
+      validator: validateImage,
+      onChanged: (_) => setState(() {}),
+    );
+  }
+
+  Widget photoSection() {
+    final images = allImages;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        photoField(image, 'URL foto utama (opsional)'),
+        for (final controller in extraImages)
+          Padding(
+            key: ObjectKey(controller),
+            padding: const EdgeInsets.only(top: 12),
+            child: Row(children: [
+              Expanded(child: photoField(controller, 'URL foto tambahan')),
+              IconButton(
+                tooltip: 'Hapus foto',
+                icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                onPressed: busy ? null : () => setState(() {
+                  extraImages.remove(controller);
+                  removedImages.add(controller);
+                }),
+              ),
+            ]),
+          ),
+        OutlinedButton.icon(
+          onPressed: busy ? null : () => setState(() {
+            extraImages.add(TextEditingController());
+          }),
+          icon: const Icon(Icons.add_photo_alternate_outlined),
+          label: const Text('Tambah Foto'),
+        ),
+        const SizedBox(height: 16),
+        Text('Preview slide - ${images.length} foto',
+          style: TextStyle(color: adaptiveText(context), fontWeight: FontWeight.bold)),
+        const SizedBox(height: 10),
+        ArticleImageSlider(key: ValueKey(images.join('|')), images: images),
+      ],
+    );
+  }
 
   int? category;
 
@@ -1919,7 +2012,7 @@ class _ArticleEditorState
         ? null
         : number(widget.row!['category_id']);
 
-    cats = api.list('categories');
+    cats = loadData();
   }
 
   @override
@@ -1927,13 +2020,14 @@ class _ArticleEditorState
     title.dispose();
     content.dispose();
     image.dispose();
+    for (final c in [...extraImages, ...removedImages]) { c.dispose(); }
 
     super.dispose();
   }
 
   // Menyimpan berita
   Future<void> save() async {
-    if (!form.currentState!.validate()) return;
+    if (busy || !form.currentState!.validate()) return;
 
     setState(() => busy = true);
 
@@ -1947,7 +2041,8 @@ class _ArticleEditorState
         body: {
           'title': title.text,
           'content': content.text,
-          'image_url': image.text,
+          'image_url': image.text.trim(),
+          'images': api.cleanImages(extraImages.map((c) => c.text).toList(), image.text),
           'category_id': category,
         },
       );
@@ -1997,7 +2092,7 @@ class _ArticleEditorState
             return LoadError(
               s.error!,
               () => setState(
-                () => cats = api.list('categories'),
+                () => cats = loadData(),
               ),
             );
           }
@@ -2146,45 +2241,8 @@ class _ArticleEditorState
 
                           const SizedBox(height: 16),
 
-                          // Input URL gambar
-                          TextFormField(
-                            controller: image,
-                            style: TextStyle(
-                              color: adaptiveText(context),
-                            ),
-                            cursorColor:
-                                adaptiveBlue(context),
-                            decoration: adminInput(
-                              context,
-                              'URL gambar HTTPS (opsional)',
-                              icon: Icons.image_outlined,
-                            ),
-                            onChanged: (_) =>
-                                setState(() {}),
-                          ),
-
-                          const SizedBox(height: 16),
-
-                          Text(
-                            'Preview gambar',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: adaptiveText(context),
-                            ),
-                          ),
-
-                          const SizedBox(height: 10),
-
-                          // Preview gambar
-                          ClipRRect(
-                            borderRadius:
-                                BorderRadius.circular(16),
-                            child: NewsImage(
-                              image.text,
-                              height: 180,
-                            ),
-                          ),
-
+                          // MODIFIKASI 9 - MULTIPLE IMAGE SLIDER
+                          photoSection(),
                           const SizedBox(height: 20),
 
                           // Input isi berita

@@ -90,6 +90,130 @@ class Api {
       );
 
   // ==========================================
+  // MODIFIKASI 9: MULTIPLE IMAGE SLIDER
+  // ==========================================
+
+  // Mengambil semua foto dari data berita
+  List<String> articleImages(Json article) {
+    final images = <String>[];
+
+    // Foto utama berita
+    final cover = str(article['image_url']).trim();
+
+    if (cover.isNotEmpty) {
+      images.add(cover);
+    }
+
+    // Foto tambahan berita
+    final rawImages = article['images'];
+
+    if (rawImages is List) {
+      for (final item in rawImages) {
+        final String url;
+
+        if (item is Map) {
+          url = str(item['image_url']).trim();
+        } else {
+          url = str(item).trim();
+        }
+
+        if (url.isNotEmpty && !images.contains(url)) {
+          images.add(url);
+        }
+      }
+    }
+
+    return images;
+  }
+
+  // Mengambil foto berdasarkan ID berita
+  Future<List<String>> getArticleImages(
+    int articleId,
+  ) async {
+    final article = await detail(articleId);
+
+    return articleImages(article);
+  }
+
+  // Membersihkan daftar foto tambahan
+  List<String> cleanImages(
+    List<String> images,
+    String cover,
+  ) {
+    return images
+        .map((url) => url.trim())
+        .where(
+          (url) =>
+              url.isNotEmpty &&
+              url != cover.trim(),
+        )
+        .toSet()
+        .toList();
+  }
+
+  // Menambahkan berita dengan beberapa foto
+  Future<Json> createArticle({
+    required int categoryId,
+    required String title,
+    required String content,
+    required String imageUrl,
+    List<String> images = const [],
+  }) async {
+    final r = await request(
+      'POST',
+      'articles',
+      body: {
+        'category_id': categoryId,
+        'title': title.trim(),
+        'content': content.trim(),
+        'image_url': imageUrl.trim(),
+        'images': cleanImages(images, imageUrl),
+      },
+    );
+
+    return Map<String, dynamic>.from(
+      r['data'] as Map,
+    );
+  }
+
+  // Memperbarui berita dan foto tambahan
+  Future<Json> updateArticle({
+    required int articleId,
+    required int categoryId,
+    required String title,
+    required String content,
+    required String imageUrl,
+    List<String>? images,
+  }) async {
+    final r = await request(
+      'PUT',
+      'articles',
+      id: articleId,
+      body: {
+        'category_id': categoryId,
+        'title': title.trim(),
+        'content': content.trim(),
+        'image_url': imageUrl.trim(),
+        if (images != null)
+          'images': cleanImages(images, imageUrl),
+      },
+    );
+
+    return Map<String, dynamic>.from(
+      r['data'] as Map,
+    );
+  }
+
+  // Menghapus berita beserta foto tambahan
+  Future<void> deleteArticle(int articleId) async {
+    await request(
+      'DELETE',
+      'articles',
+      id: articleId,
+    );
+  }
+
+  // ==========================================
   // MODIFIKASI 7: REPLY DAN LIKE COMMENT
   // ==========================================
 

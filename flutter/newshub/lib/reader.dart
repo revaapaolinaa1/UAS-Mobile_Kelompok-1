@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -398,7 +399,6 @@ class _ReaderPageState extends State<ReaderPage> {
   // MODIFIKASI 4 - TRENDING NEWS
   // ==========================================
 
-  // Menampilkan jumlah interaksi
   Widget trendingStat(IconData icon, int total) {
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -444,7 +444,6 @@ class _ReaderPageState extends State<ReaderPage> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Nomor peringkat
                 Container(
                   width: 38,
                   height: 44,
@@ -465,7 +464,6 @@ class _ReaderPageState extends State<ReaderPage> {
 
                 const SizedBox(width: 12),
 
-                // Gambar berita
                 SizedBox(
                   width: 82,
                   height: 82,
@@ -480,7 +478,6 @@ class _ReaderPageState extends State<ReaderPage> {
 
                 const SizedBox(width: 12),
 
-                // Informasi berita
                 Expanded(
                   child: Column(
                     crossAxisAlignment:
@@ -512,7 +509,6 @@ class _ReaderPageState extends State<ReaderPage> {
 
                       const SizedBox(height: 10),
 
-                      // Jumlah interaksi
                       Wrap(
                         spacing: 12,
                         runSpacing: 6,
@@ -739,7 +735,6 @@ class _ReaderPageState extends State<ReaderPage> {
             ? category
             : 'Semua';
 
-        // Trending hanya tampil pada Beranda
         final showTrending =
             !widget.explore &&
             !widget.saved &&
@@ -806,10 +801,8 @@ class _ReaderPageState extends State<ReaderPage> {
 
                       const SizedBox(height: 24),
 
-                      // MODIFIKASI 4 - TRENDING NEWS
                       if (showTrending) ...[
                         trendingSection(trending),
-
                         const SizedBox(height: 24),
                       ],
 
@@ -1134,7 +1127,7 @@ Dibagikan melalui aplikasi NewsHub.
 ''';
   }
 
-  // Membagikan berita ke aplikasi lain
+  // Membagikan berita
   Future<void> shareArticle(BuildContext context) async {
     try {
       final renderObject = context.findRenderObject();
@@ -1216,7 +1209,7 @@ Dibagikan melalui aplikasi NewsHub.
     }
   }
 
-  // Tampilan bagian Share Berita
+  // Tampilan Share Berita
   Widget shareSection(BuildContext context) {
     return Container(
       width: double.infinity,
@@ -1438,7 +1431,6 @@ Dibagikan melalui aplikasi NewsHub.
               ),
             ),
 
-            // Tombol Share di bagian atas artikel
             Builder(
               builder: (buttonContext) {
                 return IconButton(
@@ -1457,10 +1449,13 @@ Dibagikan melalui aplikasi NewsHub.
 
         const SizedBox(height: 22),
 
-        // Gambar berita
-        NewsImage(
-          str(a['image_url']),
-          height: 260,
+        // ======================================
+        // MODIFIKASI 9 - MULTIPLE IMAGE SLIDER
+        // ======================================
+
+        ArticleImageSlider(
+          key: ValueKey(number(a['id'])),
+          images: api.articleImages(a),
         ),
 
         const SizedBox(height: 24),
@@ -1490,10 +1485,290 @@ Dibagikan melalui aplikasi NewsHub.
 
         const SizedBox(height: 24),
 
-        // MODIFIKASI 5 - SHARE BERITA
+        // Share berita
         shareSection(context),
 
         const SizedBox(height: 24),
+      ],
+    );
+  }
+}
+
+// ==========================================
+// MODIFIKASI 9 - MULTIPLE IMAGE SLIDER
+// ==========================================
+
+class ArticleImageSlider extends StatefulWidget {
+  final List<String> images;
+
+  const ArticleImageSlider({
+    super.key,
+    required this.images,
+  });
+
+  @override
+  State<ArticleImageSlider> createState() =>
+      _ArticleImageSliderState();
+}
+
+class _ArticleImageSliderState
+    extends State<ArticleImageSlider> {
+
+  final PageController pageController =
+      PageController(keepPage: false);
+
+  int currentIndex = 0;
+
+  @override
+  void dispose() {
+    pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(
+    covariant ArticleImageSlider oldWidget,
+  ) {
+    super.didUpdateWidget(oldWidget);
+
+    if (currentIndex >= widget.images.length) {
+      currentIndex = 0;
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && pageController.hasClients) {
+          pageController.jumpToPage(0);
+        }
+      });
+    }
+  }
+
+  // Berpindah ke foto tertentu
+  void goToPage(int index) {
+    if (index < 0 ||
+        index >= widget.images.length ||
+        !pageController.hasClients) {
+      return;
+    }
+
+    pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  // Foto sebelumnya
+  void previousImage() {
+    goToPage(currentIndex - 1);
+  }
+
+  // Foto berikutnya
+  void nextImage() {
+    goToPage(currentIndex + 1);
+  }
+
+  // Tombol navigasi slide
+  Widget navigationButton({
+    required IconData icon,
+    required VoidCallback onPressed,
+    required String tooltip,
+  }) {
+    return Material(
+      color: Colors.black54,
+      shape: const CircleBorder(),
+      child: IconButton(
+        onPressed: onPressed,
+        tooltip: tooltip,
+        icon: Icon(
+          icon,
+          color: Colors.white,
+          size: 28,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final images = widget.images;
+
+    // Jika berita tidak memiliki foto
+    if (images.isEmpty) {
+      return NewsImage(
+        '',
+        height: 260,
+      );
+    }
+
+    // Jika berita hanya memiliki satu foto
+    if (images.length == 1) {
+      return NewsImage(
+        images.first,
+        height: 260,
+      );
+    }
+
+    // Jika berita memiliki beberapa foto
+    return Column(
+      crossAxisAlignment:
+          CrossAxisAlignment.stretch,
+
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+
+          child: SizedBox(
+            height: 260,
+            width: double.infinity,
+
+            child: Stack(
+              fit: StackFit.expand,
+
+              children: [
+                // Slide foto menggunakan PageView
+                ScrollConfiguration(
+                  behavior:
+                      ScrollConfiguration.of(context)
+                          .copyWith(
+                    dragDevices: {
+                      PointerDeviceKind.touch,
+                      PointerDeviceKind.mouse,
+                      PointerDeviceKind.trackpad,
+                      PointerDeviceKind.stylus,
+                    },
+                  ),
+
+                  child: PageView.builder(
+                    controller: pageController,
+
+                    itemCount: images.length,
+
+                    physics:
+                        const PageScrollPhysics(),
+
+                    onPageChanged: (index) {
+                      setState(() {
+                        currentIndex = index;
+                      });
+                    },
+
+                    itemBuilder: (context, index) {
+                      return NewsImage(
+                        images[index],
+                        height: 260,
+                      );
+                    },
+                  ),
+                ),
+
+                // Tombol panah kiri
+                if (currentIndex > 0)
+                  Positioned(
+                    left: 12,
+                    top: 0,
+                    bottom: 0,
+
+                    child: Center(
+                      child: navigationButton(
+                        icon: Icons.chevron_left_rounded,
+                        onPressed: previousImage,
+                        tooltip: 'Foto sebelumnya',
+                      ),
+                    ),
+                  ),
+
+                // Tombol panah kanan
+                if (currentIndex < images.length - 1)
+                  Positioned(
+                    right: 12,
+                    top: 0,
+                    bottom: 0,
+
+                    child: Center(
+                      child: navigationButton(
+                        icon: Icons.chevron_right_rounded,
+                        onPressed: nextImage,
+                        tooltip: 'Foto berikutnya',
+                      ),
+                    ),
+                  ),
+
+                // Penghitung jumlah foto
+                Positioned(
+                  top: 14,
+                  right: 14,
+
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 13,
+                      vertical: 7,
+                    ),
+
+                    decoration: BoxDecoration(
+                      color: Colors.black54,
+                      borderRadius:
+                          BorderRadius.circular(20),
+                    ),
+
+                    child: Text(
+                      '${currentIndex + 1}/${images.length}',
+
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 14),
+
+        // Indikator titik slide
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 6,
+          runSpacing: 6,
+
+          children: List.generate(
+            images.length,
+            (index) {
+              final selected =
+                  currentIndex == index;
+
+              return GestureDetector(
+                onTap: () => goToPage(index),
+
+                child: AnimatedContainer(
+                  duration:
+                      const Duration(milliseconds: 250),
+
+                  width: selected ? 24 : 9,
+                  height: 9,
+
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? adaptiveBlue(context)
+                        : adaptiveMuted(context)
+                            .withOpacity(0.35),
+
+                    borderRadius:
+                        BorderRadius.circular(20),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+
+        const SizedBox(height: 10),
+
+        // Informasi slide foto
+        
       ],
     );
   }

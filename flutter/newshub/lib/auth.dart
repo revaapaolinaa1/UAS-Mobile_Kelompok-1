@@ -15,16 +15,19 @@ class _AuthPageState extends State<AuthPage> {
   final name = TextEditingController();
   final email = TextEditingController();
   final pass = TextEditingController();
+  final confirmPass = TextEditingController();
 
   bool register = false;
   bool busy = false;
   bool hidden = true;
+  bool confirmHidden = true;
 
   @override
   void dispose() {
     name.dispose();
     email.dispose();
     pass.dispose();
+    confirmPass.dispose();
     super.dispose();
   }
 
@@ -32,6 +35,8 @@ class _AuthPageState extends State<AuthPage> {
   Future<void> submit() async {
     if (busy) return;
     if (form.currentState?.validate() != true) return;
+
+    FocusScope.of(context).unfocus();
 
     setState(() => busy = true);
 
@@ -48,7 +53,12 @@ class _AuthPageState extends State<AuthPage> {
         setState(() {
           register = false;
           pass.clear();
+          confirmPass.clear();
+          hidden = true;
+          confirmHidden = true;
         });
+
+        form.currentState?.reset();
 
         notice(
           context,
@@ -73,8 +83,28 @@ class _AuthPageState extends State<AuthPage> {
     }
   }
 
+  // Beralih halaman Login dan Register
+  void switchMode() {
+    FocusScope.of(context).unfocus();
+
+    form.currentState?.reset();
+
+    setState(() {
+      register = !register;
+      pass.clear();
+      confirmPass.clear();
+      hidden = true;
+      confirmHidden = true;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final passwordMatch =
+        confirmPass.text.isNotEmpty &&
+        confirmPass.text == pass.text &&
+        pass.text.length >= 8;
+
     return Scaffold(
       backgroundColor:
           Theme.of(context).scaffoldBackgroundColor,
@@ -185,6 +215,7 @@ class _AuthPageState extends State<AuthPage> {
                     if (register) ...[
                       TextFormField(
                         controller: name,
+                        enabled: !busy,
 
                         style: TextStyle(
                           color: adaptiveText(context),
@@ -220,6 +251,7 @@ class _AuthPageState extends State<AuthPage> {
                     // Input email
                     TextFormField(
                       controller: email,
+                      enabled: !busy,
 
                       keyboardType:
                           TextInputType.emailAddress,
@@ -258,6 +290,9 @@ class _AuthPageState extends State<AuthPage> {
                     TextFormField(
                       controller: pass,
                       obscureText: hidden,
+                      enabled: !busy,
+                      enableSuggestions: false,
+                      autocorrect: false,
 
                       style: TextStyle(
                         color: adaptiveText(context),
@@ -281,6 +316,10 @@ class _AuthPageState extends State<AuthPage> {
                         fillColor: adaptiveSurface(context),
 
                         suffixIcon: IconButton(
+                          tooltip: hidden
+                              ? 'Tampilkan password'
+                              : 'Sembunyikan password',
+
                           onPressed: () {
                             setState(() {
                               hidden = !hidden;
@@ -297,10 +336,138 @@ class _AuthPageState extends State<AuthPage> {
                         ),
                       ),
 
-                      validator: (s) =>
-                          (s ?? '').length < 8
-                              ? 'Minimal 8 karakter'
-                              : null,
+                      onChanged: (_) {
+                        setState(() {});
+                      },
+
+                      validator: (s) {
+                        if (s == null || s.isEmpty) {
+                          return 'Password wajib diisi';
+                        }
+
+                        if (s.length < 8) {
+                          return 'Minimal 8 karakter';
+                        }
+
+                        return null;
+                      },
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // Input konfirmasi password
+                    // Berlaku untuk Login dan Register
+                    TextFormField(
+                      controller: confirmPass,
+                      obscureText: confirmHidden,
+                      enabled: !busy,
+                      enableSuggestions: false,
+                      autocorrect: false,
+
+                      autovalidateMode:
+                          AutovalidateMode.onUserInteraction,
+
+                      style: TextStyle(
+                        color: adaptiveText(context),
+                      ),
+
+                      cursorColor: adaptiveBlue(context),
+
+                      decoration: InputDecoration(
+                        labelText: 'Konfirmasi Password',
+                        hintText: 'Masukkan ulang password',
+
+                        labelStyle: TextStyle(
+                          color: adaptiveMuted(context),
+                        ),
+
+                        prefixIcon: Icon(
+                          Icons.lock_outline,
+                          color: adaptiveBlue(context),
+                        ),
+
+                        filled: true,
+                        fillColor: adaptiveSurface(context),
+
+                        suffixIcon: IconButton(
+                          tooltip: confirmHidden
+                              ? 'Tampilkan password'
+                              : 'Sembunyikan password',
+
+                          onPressed: () {
+                            setState(() {
+                              confirmHidden = !confirmHidden;
+                            });
+                          },
+
+                          icon: Icon(
+                            confirmHidden
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+
+                            color: adaptiveMuted(context),
+                          ),
+                        ),
+                      ),
+
+                      onChanged: (_) {
+                        setState(() {});
+                      },
+
+                      onFieldSubmitted: (_) {
+                        if (!busy) submit();
+                      },
+
+                      validator: (s) {
+                        if (s == null || s.isEmpty) {
+                          return 'Konfirmasi password wajib diisi';
+                        }
+
+                        if (s != pass.text) {
+                          return 'Password tidak sama';
+                        }
+
+                        return null;
+                      },
+                    ),
+
+                    // Indikator validasi password
+                    AnimatedSwitcher(
+                      duration:
+                          const Duration(milliseconds: 250),
+
+                      child: passwordMatch
+                          ? const Padding(
+                              key: ValueKey('password_match'),
+
+                              padding:
+                                  EdgeInsets.only(top: 12),
+
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.check_circle_outline,
+                                    color: Colors.green,
+                                    size: 18,
+                                  ),
+
+                                  SizedBox(width: 8),
+
+                                  Text(
+                                    'Password sudah sesuai',
+
+                                    style: TextStyle(
+                                      color: Colors.green,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : const SizedBox.shrink(
+                              key: ValueKey('password_empty'),
+                            ),
                     ),
 
                     const SizedBox(height: 22),
@@ -339,14 +506,7 @@ class _AuthPageState extends State<AuthPage> {
 
                     // Beralih Login dan Register
                     TextButton(
-                      onPressed: busy
-                          ? null
-                          : () {
-                              setState(() {
-                                register = !register;
-                                form.currentState?.reset();
-                              });
-                            },
+                      onPressed: busy ? null : switchMode,
 
                       style: TextButton.styleFrom(
                         foregroundColor:
