@@ -198,6 +198,33 @@ Commit: a4977e4
 Status: Dashboard berhasil dijalankan dan di-push.
 Bagian berita terpopuler masih memiliki kendala API.
 
+### Modifikasi 7 – Reply dan Like Comment
+
+Menambahkan fitur interaksi komentar untuk meningkatkan
+kenyamanan pengguna dalam berdiskusi pada berita.
+
+Fitur yang ditambahkan:
+- Membalas komentar seperti Instagram.
+- Menampilkan mention nama pengguna yang dibalas.
+- Menampilkan dan menyembunyikan balasan komentar.
+- Memberikan like dan unlike pada komentar.
+- Menampilkan ikon love merah dengan animasi.
+- Menampilkan jumlah like pada setiap komentar.
+- Mempertahankan posisi scroll saat melakukan interaksi.
+- Menyimpan balasan dan like komentar ke database MySQL.
+- Mendukung tampilan Light Mode dan Dark Mode.
+
+File yang dimodifikasi:
+- backend/schema.sql
+- backend/newshub_api/interaction.php
+- flutter/newshub/lib/api.dart
+- flutter/newshub/lib/member.dart
+
+Perubahan database:
+- Penambahan kolom parent_id pada tabel comments.
+- Penambahan tabel comment_likes.
+
+
 Commit: dfca1d2
 
 ---

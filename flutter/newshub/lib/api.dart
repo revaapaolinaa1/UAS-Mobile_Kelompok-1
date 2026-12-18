@@ -89,6 +89,72 @@ class Api {
             as Map,
       );
 
+  // ==========================================
+  // MODIFIKASI 7: REPLY DAN LIKE COMMENT
+  // ==========================================
+
+  // Mengambil daftar komentar dan balasan
+  Future<List<Json>> getComments(int articleId) async {
+    return list('comments', id: articleId);
+  }
+
+  // Mengirim komentar atau balasan
+  Future<void> sendComment(
+    int articleId,
+    String comment, {
+    int? parentId,
+  }) async {
+    await request(
+      'POST',
+      'comments',
+      id: articleId,
+      body: {
+        'comment': comment,
+        if (parentId != null) 'parent_id': parentId,
+      },
+    );
+  }
+
+  // Menghapus komentar
+  Future<void> deleteComment(int commentId) async {
+    await request(
+      'DELETE',
+      'comments',
+      id: commentId,
+    );
+  }
+
+  // Mengambil daftar komentar yang disukai
+  Future<Set<int>> getLikedComments() async {
+    final data = await list('comment_likes');
+
+    return data
+        .map((item) => number(item['comment_id']))
+        .toSet();
+  }
+
+  // Memberikan like pada komentar
+  Future<void> likeComment(int commentId) async {
+    await request(
+      'PUT',
+      'comment_likes',
+      id: commentId,
+    );
+  }
+
+  // Membatalkan like komentar
+  Future<void> unlikeComment(int commentId) async {
+    await request(
+      'DELETE',
+      'comment_likes',
+      id: commentId,
+    );
+  }
+
+  // ==========================================
+  // LOGIN, REGISTER, DAN LOGOUT
+  // ==========================================
+
   Future<void> login(
     String email,
     String password,

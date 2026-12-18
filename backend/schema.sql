@@ -1,7 +1,7 @@
-
 -- ==========================================
 -- NEWSHUB DATABASE
--- Tahap 1: Database dan Relasi
+-- Database dan Relasi
+-- Modifikasi 7: Reply dan Like Comment
 -- ==========================================
 
 CREATE DATABASE IF NOT EXISTS newshub_rbac
@@ -53,15 +53,20 @@ CREATE TABLE IF NOT EXISTS articles (
 ) ENGINE=InnoDB;
 
 -- 5. TABEL COMMENTS
+-- Modifikasi 7: Menambahkan balasan komentar
 CREATE TABLE IF NOT EXISTS comments (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
     article_id INT UNSIGNED NOT NULL,
+    parent_id INT UNSIGNED DEFAULT NULL,
     comment VARCHAR(1000) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(user_id) REFERENCES users(id)
     ON DELETE CASCADE,
     FOREIGN KEY(article_id) REFERENCES articles(id)
+    ON DELETE CASCADE,
+    CONSTRAINT fk_comment_parent
+    FOREIGN KEY(parent_id) REFERENCES comments(id)
     ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -85,6 +90,23 @@ CREATE TABLE IF NOT EXISTS bookmarks (
     FOREIGN KEY(user_id) REFERENCES users(id)
     ON DELETE CASCADE,
     FOREIGN KEY(article_id) REFERENCES articles(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 8. TABEL COMMENT LIKES
+-- Modifikasi 7: Menambahkan fitur like komentar
+CREATE TABLE IF NOT EXISTS comment_likes (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    comment_id INT UNSIGNED NOT NULL,
+    user_id INT UNSIGNED NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE KEY unique_comment_like (comment_id, user_id),
+
+    FOREIGN KEY(comment_id) REFERENCES comments(id)
+    ON DELETE CASCADE,
+
+    FOREIGN KEY(user_id) REFERENCES users(id)
     ON DELETE CASCADE
 ) ENGINE=InnoDB;
 

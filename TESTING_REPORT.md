@@ -12,6 +12,33 @@
 - Local Server: Laragon
 - Tanggal pengujian: 14 Desember 2026
 
+## Pengujian Modifikasi 7 – Reply dan Like Comment
+
+Metode pengujian: Black Box Testing
+
+| No | Skenario Pengujian | Hasil yang Diharapkan | Status |
+|---|---|---|---|
+| 1 | Mengirim komentar | Komentar berhasil ditampilkan | PASS |
+| 2 | Membalas komentar | Balasan berhasil dikirim | PASS |
+| 3 | Mention pengguna | Nama pengguna yang dibalas ditampilkan | PASS |
+| 4 | Melihat balasan | Daftar balasan ditampilkan | PASS |
+| 5 | Menyembunyikan balasan | Daftar balasan disembunyikan | PASS |
+| 6 | Like komentar | Love berubah menjadi merah | PASS |
+| 7 | Unlike komentar | Love kembali ke kondisi awal | PASS |
+| 8 | Jumlah like | Jumlah like bertambah dan berkurang | PASS |
+| 9 | Posisi scroll | Halaman tidak kembali ke atas saat like | PASS |
+| 10 | Menghapus komentar | Komentar berhasil dihapus | PASS |
+| 11 | Penyimpanan database | Like dan balasan tetap tersimpan | PASS |
+| 12 | Light Mode | Tampilan komentar berjalan dengan baik | PASS |
+| 13 | Dark Mode | Tampilan komentar berjalan dengan baik | PASS |
+
+### Kesimpulan
+
+Fitur balas komentar dan like komentar dapat berjalan
+sesuai dengan hasil yang diharapkan. Perbaikan posisi
+scroll membuat interaksi pengguna lebih nyaman tanpa
+memuat ulang seluruh halaman berita.
+
 ## B. Tujuan Pengujian
 
 Pengujian dilakukan untuk mengetahui apakah fitur
