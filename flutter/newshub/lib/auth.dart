@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'api.dart';
+import 'select_categories_page.dart';
 import 'ui.dart';
 
 class AuthPage extends StatefulWidget {
@@ -42,7 +43,7 @@ class _AuthPageState extends State<AuthPage> {
 
     try {
       if (register) {
-        await api.register(
+        final res = await api.register(
           name.text.trim(),
           email.text.trim(),
           pass.text,
@@ -50,19 +51,29 @@ class _AuthPageState extends State<AuthPage> {
 
         if (!mounted) return;
 
-        setState(() {
-          register = false;
-          pass.clear();
-          confirmPass.clear();
-          hidden = true;
-          confirmHidden = true;
-        });
+        final hasSession =
+            api.token != null && api.user?['id'] != null;
 
-        form.currentState?.reset();
+        if (!hasSession &&
+            (res['token'] == null || res['user'] == null)) {
+          await api.login(
+            email.text.trim(),
+            pass.text,
+          );
+        }
+
+        if (!mounted) return;
 
         notice(
           context,
-          'Akun berhasil dibuat. Silakan masuk.',
+          'Akun berhasil dibuat. Pilih kategori yang Anda minati.',
+        );
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const SelectCategoriesPage(),
+          ),
         );
       } else {
         await api.login(

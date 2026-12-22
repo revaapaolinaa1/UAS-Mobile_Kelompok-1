@@ -287,6 +287,50 @@ class Api {
   }
 
   // ==========================================
+  // PREFERENSI KATEGORI PENGGUNA
+  // ==========================================
+
+  // Mengambil daftar kategori berita
+  Future<List<Json>> getCategories() async {
+    return list('categories');
+  }
+
+  // Mengambil ID kategori yang diminati user
+  Future<List<int>> getUserCategoryIds() async {
+    final r = await request('GET', 'user_categories');
+    final raw = r['category_ids'];
+
+    if (raw is List) {
+      return raw.map(number).where((id) => id > 0).toList();
+    }
+
+    final data = r['data'];
+
+    if (data is List) {
+      return data
+          .whereType<Map>()
+          .map((e) => number(e['id']))
+          .where((id) => id > 0)
+          .toList();
+    }
+
+    return <int>[];
+  }
+
+  // Menyimpan preferensi kategori yang dipilih user
+  Future<void> saveUserCategories(
+    List<int> categoryIds,
+  ) async {
+    await request(
+      'PUT',
+      'user_categories',
+      body: {
+        'category_ids': categoryIds,
+      },
+    );
+  }
+
+  // ==========================================
   // LOGIN, REGISTER, DAN LOGOUT
   // ==========================================
 
@@ -307,12 +351,12 @@ class Api {
     token = r['token'] as String;
   }
 
-  Future<void> register(
+  Future<Json> register(
     String name,
     String email,
     String password,
   ) async {
-    await request(
+    final r = await request(
       'POST',
       'register',
       body: {
@@ -321,6 +365,13 @@ class Api {
         'password': password,
       },
     );
+
+    if (r['user'] is Map && r['token'] is String) {
+      user = Map<String, dynamic>.from(r['user'] as Map);
+      token = r['token'] as String;
+    }
+
+    return r;
   }
 
   Future<void> logout() async {
