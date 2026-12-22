@@ -3,8 +3,8 @@
 const DB_HOST = '127.0.0.1';
 const DB_PORT = '3306';
 const DB_NAME = 'newshub_rbac';
-const DB_USER = 'newshub_app';
-const DB_PASS = 'NewsHubLab_2026!'; // Kredensial latihan lokal saja.
+const DB_USER = 'root';
+const DB_PASS = ''; // Kredensial latihan lokal saja.
 function db(): PDO {
     static $pdo = null;
     if ($pdo === null) {

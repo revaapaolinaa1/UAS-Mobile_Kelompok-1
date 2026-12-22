@@ -220,12 +220,52 @@ if ($action === 'articles') {
             reply(200, ['data' => $a]);
         }
 
-        // Mengambil daftar berita terbaru
-        reply(200, [
-            'data' => query(
+        // Mengambil daftar berita terbaru (disesuaikan dengan preferensi kategori member)
+        $u = currentUser($db, true);
+        $preferredIds = [];
+
+        if ($u && $u['role'] === 'member') {
+            $prefRows = query(
                 $db,
-                articleSelect() . ' ORDER BY a.id DESC'
-            )->fetchAll()
+                'SELECT category_id FROM user_categories WHERE user_id = ?',
+                [$u['id']]
+            )->fetchAll();
+
+            $preferredIds = array_map(
+                fn($r) => (int) $r['category_id'],
+                $prefRows
+            );
+        }
+
+        $articles = query(
+            $db,
+            articleSelect() . ' ORDER BY a.id DESC'
+        )->fetchAll();
+
+        $hasPreferences = !empty($preferredIds);
+
+        foreach ($articles as &$row) {
+            $row['is_preferred'] = $hasPreferences
+                && in_array((int) $row['category_id'], $preferredIds, true);
+        }
+        unset($row);
+
+        if ($hasPreferences) {
+            usort($articles, function ($a, $b) {
+                $prefA = $a['is_preferred'] ? 1 : 0;
+                $prefB = $b['is_preferred'] ? 1 : 0;
+
+                if ($prefA !== $prefB) {
+                    return $prefB <=> $prefA;
+                }
+
+                return (int) $b['id'] <=> (int) $a['id'];
+            });
+        }
+
+        reply(200, [
+            'data' => $articles,
+            'has_preferences' => $hasPreferences
         ]);
     }
 

@@ -4,7 +4,19 @@ if($action==='register' && $method==='POST') {
     if(mb_strlen($name)<2 || mb_strlen($name)>100 || strlen($email)>190 || !filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($pw)<8 || strlen($pw)>72) reply(422,['message'=>'Nama 2–100 karakter, email valid, password 8–72 byte']);
     try {query($db,"INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'member')",[$name,$email,password_hash($pw,PASSWORD_DEFAULT)]);}
     catch(PDOException $e){if(($e->errorInfo[1]??0)==1062) reply(409,['message'=>'Email sudah terdaftar']); throw $e;}
-    reply(201,['message'=>'Registrasi member berhasil']);
+    $userId=(int)$db->lastInsertId();
+    $token=bin2hex(random_bytes(32));
+    query($db,'INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,?,DATE_ADD(NOW(),INTERVAL 7 DAY))',[hash('sha256',$token),$userId]);
+    reply(201,[
+        'message'=>'Registrasi member berhasil',
+        'token'=>$token,
+        'user'=>[
+            'id'=>$userId,
+            'name'=>$name,
+            'email'=>$email,
+            'role'=>'member',
+        ],
+    ]);
 }
 if($action==='login' && $method==='POST') {
     $b=input(); $pw=is_string($b['password']??null)?$b['password']:'';
