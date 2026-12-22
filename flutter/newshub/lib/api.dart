@@ -250,6 +250,27 @@ class Api {
     );
   }
 
+  // Mengedit komentar milik sendiri
+  Future<Json> editComment(
+    int commentId,
+    String comment,
+  ) async {
+    final r = await request(
+      'PUT',
+      'comments',
+      id: commentId,
+      body: {
+        'comment': comment.trim(),
+      },
+    );
+
+    if (r['data'] is Map) {
+      return Map<String, dynamic>.from(r['data'] as Map);
+    }
+
+    return r;
+  }
+
   // Menghapus komentar
   Future<void> deleteComment(int commentId) async {
     await request(
