@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'api.dart';
+import 'app_typography.dart';
 import 'author_profile_page.dart';
 import 'ui.dart';
 
@@ -143,13 +144,11 @@ class _ReaderPageState extends State<ReaderPage> {
                 ),
               ),
               const SizedBox(width: 10),
-              const Text(
+              Text(
                 'NEWSHUB DAILY',
-                style: TextStyle(
-                  color: Color(0xFFBFDBFE),
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 2,
+                style: AppTypography.of(context).labelSmall?.copyWith(
+                  color: const Color(0xFFBFDBFE),
+                  letterSpacing: 1.6,
                 ),
               ),
             ],
@@ -157,19 +156,15 @@ class _ReaderPageState extends State<ReaderPage> {
           const SizedBox(height: 18),
           Text(
             title,
-            style: const TextStyle(
+            style: AppTypography.of(context).headlineMedium?.copyWith(
               color: Colors.white,
-              fontSize: 30,
-              fontWeight: FontWeight.w900,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             subtitle,
-            style: const TextStyle(
-              color: Color(0xFFDBEAFE),
-              fontSize: 14,
-              height: 1.5,
+            style: AppTypography.of(context).bodyMedium?.copyWith(
+              color: const Color(0xFFDBEAFE),
             ),
           ),
           const SizedBox(height: 18),
@@ -193,10 +188,8 @@ class _ReaderPageState extends State<ReaderPage> {
                 const SizedBox(width: 8),
                 Text(
                   '$total berita tersedia',
-                  style: const TextStyle(
+                  style: AppTypography.of(context).labelMedium?.copyWith(
                     color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -217,7 +210,7 @@ class _ReaderPageState extends State<ReaderPage> {
 
     return TextField(
       controller: searchController,
-      style: TextStyle(
+      style: AppTypography.of(context).bodyMedium?.copyWith(
         color: adaptiveText(context),
       ),
       cursorColor: adaptiveBlue(context),
@@ -226,7 +219,7 @@ class _ReaderPageState extends State<ReaderPage> {
       },
       decoration: InputDecoration(
         hintText: 'Cari berita menarik...',
-        hintStyle: TextStyle(
+        hintStyle: AppTypography.of(context).bodyMedium?.copyWith(
           color: adaptiveMuted(context),
         ),
         prefixIcon: Icon(
@@ -331,12 +324,10 @@ class _ReaderPageState extends State<ReaderPage> {
             showCheckmark: false,
             selectedColor: blue,
             backgroundColor: adaptiveSurface(context),
-            labelStyle: TextStyle(
+            labelStyle: AppTypography.of(context).labelLarge?.copyWith(
               color: selected
                   ? Colors.white
                   : adaptiveText(context),
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(30),
@@ -377,9 +368,7 @@ class _ReaderPageState extends State<ReaderPage> {
         Expanded(
           child: Text(
             title,
-            style: TextStyle(
-              fontSize: 21,
-              fontWeight: FontWeight.w800,
+            style: AppTypography.of(context).titleMedium?.copyWith(
               color: adaptiveText(context),
             ),
           ),
@@ -387,9 +376,9 @@ class _ReaderPageState extends State<ReaderPage> {
         if (trailing != null)
           Text(
             trailing,
-            style: TextStyle(
+            style: AppTypography.of(context).labelMedium?.copyWith(
               color: adaptiveMuted(context),
-              fontSize: 12,
+              fontWeight: FontWeight.w500,
             ),
           ),
       ],
@@ -412,10 +401,8 @@ class _ReaderPageState extends State<ReaderPage> {
         const SizedBox(width: 5),
         Text(
           '$total',
-          style: TextStyle(
+          style: AppTypography.of(context).labelMedium?.copyWith(
             color: adaptiveMuted(context),
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
           ),
         ),
       ],
@@ -455,10 +442,9 @@ class _ReaderPageState extends State<ReaderPage> {
                   ),
                   child: Text(
                     '${index + 1}'.padLeft(2, '0'),
-                    style: TextStyle(
+                    style: AppTypography.of(context).titleMedium?.copyWith(
                       color: adaptiveBlue(context),
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
@@ -486,11 +472,9 @@ class _ReaderPageState extends State<ReaderPage> {
                     children: [
                       Text(
                         str(a['category']).toUpperCase(),
-                        style: TextStyle(
+                        style: AppTypography.of(context).labelSmall?.copyWith(
                           color: adaptiveBlue(context),
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.8,
+                          letterSpacing: 0.6,
                         ),
                       ),
 
@@ -500,11 +484,9 @@ class _ReaderPageState extends State<ReaderPage> {
                         str(a['title']),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: AppTypography.of(context).titleSmall?.copyWith(
                           color: adaptiveText(context),
-                          fontSize: 15,
-                          height: 1.4,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
                         ),
                       ),
 
@@ -571,10 +553,8 @@ class _ReaderPageState extends State<ReaderPage> {
             Expanded(
               child: Text(
                 'Trending News',
-                style: TextStyle(
+                style: AppTypography.of(context).titleMedium?.copyWith(
                   color: adaptiveText(context),
-                  fontSize: 21,
-                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
@@ -590,10 +570,8 @@ class _ReaderPageState extends State<ReaderPage> {
               ),
               child: Text(
                 'Top ${articles.length}',
-                style: TextStyle(
+                style: AppTypography.of(context).labelMedium?.copyWith(
                   color: adaptiveBlue(context),
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),
@@ -604,10 +582,8 @@ class _ReaderPageState extends State<ReaderPage> {
 
         Text(
           'Berita terpopuler berdasarkan interaksi pembaca.',
-          style: TextStyle(
+          style: AppTypography.of(context).bodySmall?.copyWith(
             color: adaptiveMuted(context),
-            fontSize: 13,
-            height: 1.5,
           ),
         ),
 
@@ -661,10 +637,8 @@ class _ReaderPageState extends State<ReaderPage> {
                     category == 'Semua'
                 ? 'Belum ada koleksi'
                 : 'Berita tidak ditemukan',
-            style: TextStyle(
+            style: AppTypography.of(context).titleMedium?.copyWith(
               color: adaptiveText(context),
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
             ),
           ),
 
@@ -677,9 +651,8 @@ class _ReaderPageState extends State<ReaderPage> {
                 ? 'Berita yang disimpan akan muncul di sini.'
                 : 'Coba gunakan kata kunci atau kategori lain.',
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: AppTypography.of(context).bodyMedium?.copyWith(
               color: adaptiveMuted(context),
-              height: 1.5,
             ),
           ),
 
@@ -792,10 +765,8 @@ class _ReaderPageState extends State<ReaderPage> {
 
                       Text(
                         'Kategori berita',
-                        style: TextStyle(
+                        style: AppTypography.of(context).titleSmall?.copyWith(
                           color: adaptiveText(context),
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
                         ),
                       ),
 
@@ -953,10 +924,10 @@ class _BasicDetailState extends State<BasicDetail> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'Detail Berita',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
+          style: AppTypography.of(context).titleLarge?.copyWith(
+            color: adaptiveText(context),
           ),
         ),
         centerTitle: true,
@@ -1034,12 +1005,11 @@ class _BasicDetailState extends State<BasicDetail> {
                                 Expanded(
                                   child: Text(
                                     'Komentar (${comments.length})',
-                                    style: TextStyle(
-                                      fontSize: 21,
-                                      fontWeight:
-                                          FontWeight.bold,
-                                      color: adaptiveText(context),
-                                    ),
+                                    style: AppTypography.of(context)
+                                        .titleMedium
+                                        ?.copyWith(
+                                          color: adaptiveText(context),
+                                        ),
                                   ),
                                 ),
                               ],
@@ -1285,10 +1255,8 @@ Dibagikan melalui aplikasi NewsHub.
               Expanded(
                 child: Text(
                   'Bagikan Berita',
-                  style: TextStyle(
+                  style: AppTypography.of(context).titleMedium?.copyWith(
                     color: adaptiveText(context),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
@@ -1300,10 +1268,8 @@ Dibagikan melalui aplikasi NewsHub.
           Text(
             'Bagikan informasi menarik ini kepada teman '
             'dan orang terdekat Anda.',
-            style: TextStyle(
+            style: AppTypography.of(context).bodySmall?.copyWith(
               color: adaptiveMuted(context),
-              fontSize: 13,
-              height: 1.5,
             ),
           ),
 
@@ -1389,11 +1355,9 @@ Dibagikan melalui aplikasi NewsHub.
           ),
           child: Text(
             str(a['category']).toUpperCase(),
-            style: TextStyle(
+            style: AppTypography.of(context).labelSmall?.copyWith(
               color: adaptiveBlue(context),
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-              letterSpacing: 1,
+              letterSpacing: 0.8,
             ),
           ),
         ),
@@ -1403,11 +1367,8 @@ Dibagikan melalui aplikasi NewsHub.
         // Judul berita
         Text(
           str(a['title']),
-          style: TextStyle(
-            fontSize: 30,
-            fontWeight: FontWeight.w900,
+          style: AppTypography.of(context).headlineSmall?.copyWith(
             color: adaptiveText(context),
-            height: 1.25,
           ),
         ),
 
@@ -1439,11 +1400,12 @@ Dibagikan melalui aplikasi NewsHub.
                         children: [
                           Text(
                             str(a['author']),
-                            style: TextStyle(
-                              color: adaptiveText(context),
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: AppTypography.of(context)
+                                .bodyMedium
+                                ?.copyWith(
+                                  color: adaptiveText(context),
+                                  fontWeight: FontWeight.w700,
+                                ),
                           ),
                           const SizedBox(height: 5),
                           Row(
@@ -1459,11 +1421,12 @@ Dibagikan melalui aplikasi NewsHub.
                                   str(a['created_at'])
                                       .split(' ')
                                       .first,
-                                  style: TextStyle(
-                                    color:
-                                        adaptiveMuted(context),
-                                    fontSize: 12,
-                                  ),
+                                  style: AppTypography.of(context)
+                                      .labelMedium
+                                      ?.copyWith(
+                                        color: adaptiveMuted(context),
+                                        fontWeight: FontWeight.w400,
+                                      ),
                                 ),
                               ),
                             ],
@@ -1518,9 +1481,7 @@ Dibagikan melalui aplikasi NewsHub.
         // Isi berita
         Text(
           str(a['content']),
-          style: TextStyle(
-            fontSize: 17,
-            height: 1.85,
+          style: AppTypography.of(context).bodyLarge?.copyWith(
             color: isDarkMode(context)
                 ? const Color(0xFFE2E8F0)
                 : const Color(0xFF334155),
@@ -1757,10 +1718,8 @@ class _ArticleImageSliderState
                     child: Text(
                       '${currentIndex + 1}/${images.length}',
 
-                      style: const TextStyle(
+                      style: AppTypography.of(context).labelMedium?.copyWith(
                         color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
