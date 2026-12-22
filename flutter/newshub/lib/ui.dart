@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'api.dart';
+import 'app_typography.dart';
 
 // Warna utama NewsHub
 const ink = Color(0xFF14213D);
@@ -55,18 +56,16 @@ final newsTheme = ThemeData(
 
   scaffoldBackgroundColor: paper,
 
-  appBarTheme: const AppBarTheme(
+  textTheme: AppTypography.lightTextTheme,
+
+  appBarTheme: AppBarTheme(
     backgroundColor: Colors.white,
     foregroundColor: ink,
     elevation: 0,
     scrolledUnderElevation: 0,
     centerTitle: false,
     toolbarHeight: 72,
-    titleTextStyle: TextStyle(
-      color: ink,
-      fontSize: 24,
-      fontWeight: FontWeight.w800,
-    ),
+    titleTextStyle: AppTypography.lightTextTheme.titleLarge,
   ),
 
   inputDecorationTheme: InputDecorationTheme(
@@ -78,9 +77,8 @@ final newsTheme = ThemeData(
       vertical: 16,
     ),
 
-    hintStyle: const TextStyle(
+    hintStyle: AppTypography.lightTextTheme.bodyMedium?.copyWith(
       color: muted,
-      fontSize: 14,
     ),
 
     prefixIconColor: blue,
@@ -123,10 +121,7 @@ final newsTheme = ThemeData(
         borderRadius: BorderRadius.circular(14),
       ),
 
-      textStyle: const TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-      ),
+      textStyle: AppTypography.lightTextTheme.labelLarge,
     ),
   ),
 
@@ -163,10 +158,7 @@ final newsTheme = ThemeData(
     selectedColor: softBlue,
     secondarySelectedColor: softBlue,
 
-    labelStyle: const TextStyle(
-      color: ink,
-      fontWeight: FontWeight.w500,
-    ),
+    labelStyle: AppTypography.lightTextTheme.labelLarge,
 
     side: const BorderSide(
       color: Color(0xFFE2E8F0),
@@ -191,16 +183,15 @@ final newsTheme = ThemeData(
     labelTextStyle: WidgetStateProperty.resolveWith(
       (states) {
         if (states.contains(WidgetState.selected)) {
-          return const TextStyle(
+          return AppTypography.lightTextTheme.labelMedium?.copyWith(
             color: blue,
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w700,
           );
         }
 
-        return const TextStyle(
+        return AppTypography.lightTextTheme.labelMedium?.copyWith(
           color: muted,
-          fontSize: 12,
+          fontWeight: FontWeight.w500,
         );
       },
     ),
@@ -252,18 +243,18 @@ final newsDarkTheme = ThemeData(
 
   scaffoldBackgroundColor: const Color(0xFF111827),
 
-  appBarTheme: const AppBarTheme(
-    backgroundColor: Color(0xFF1E293B),
+  textTheme: AppTypography.darkTextTheme,
+
+  appBarTheme: AppBarTheme(
+    backgroundColor: const Color(0xFF1E293B),
     foregroundColor: Colors.white,
     elevation: 0,
     scrolledUnderElevation: 0,
     centerTitle: false,
     toolbarHeight: 72,
 
-    titleTextStyle: TextStyle(
+    titleTextStyle: AppTypography.darkTextTheme.titleLarge?.copyWith(
       color: Colors.white,
-      fontSize: 24,
-      fontWeight: FontWeight.w800,
     ),
   ),
 
@@ -276,9 +267,8 @@ final newsDarkTheme = ThemeData(
       vertical: 16,
     ),
 
-    hintStyle: const TextStyle(
-      color: Color(0xFF94A3B8),
-      fontSize: 14,
+    hintStyle: AppTypography.darkTextTheme.bodyMedium?.copyWith(
+      color: const Color(0xFF94A3B8),
     ),
 
     prefixIconColor: const Color(0xFF93C5FD),
@@ -355,10 +345,7 @@ final newsDarkTheme = ThemeData(
     selectedColor: const Color(0xFF253B59),
     secondarySelectedColor: const Color(0xFF253B59),
 
-    labelStyle: const TextStyle(
-      color: Color(0xFFF1F5F9),
-      fontWeight: FontWeight.w500,
-    ),
+    labelStyle: AppTypography.darkTextTheme.labelLarge,
 
     side: const BorderSide(
       color: Color(0xFF334155),
@@ -382,16 +369,16 @@ final newsDarkTheme = ThemeData(
 
     labelTextStyle: WidgetStateProperty.resolveWith(
       (states) {
-        return TextStyle(
-          color: states.contains(WidgetState.selected)
-              ? const Color(0xFF93C5FD)
-              : const Color(0xFFCBD5E1),
+        if (states.contains(WidgetState.selected)) {
+          return AppTypography.darkTextTheme.labelMedium?.copyWith(
+            color: const Color(0xFF93C5FD),
+            fontWeight: FontWeight.w700,
+          );
+        }
 
-          fontSize: 12,
-
-          fontWeight: states.contains(WidgetState.selected)
-              ? FontWeight.bold
-              : FontWeight.normal,
+        return AppTypography.darkTextTheme.labelMedium?.copyWith(
+          color: const Color(0xFFCBD5E1),
+          fontWeight: FontWeight.w500,
         );
       },
     ),
@@ -606,9 +593,7 @@ class LoadError extends StatelessWidget {
             Text(
               'Gagal memuat data',
 
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
+              style: AppTypography.of(context).titleLarge?.copyWith(
                 color: adaptiveText(context),
               ),
             ),
@@ -619,9 +604,8 @@ class LoadError extends StatelessWidget {
               '$error'.replaceFirst('Exception: ', ''),
               textAlign: TextAlign.center,
 
-              style: TextStyle(
+              style: AppTypography.of(context).bodyMedium?.copyWith(
                 color: adaptiveMuted(context),
-                fontSize: 14,
               ),
             ),
 
@@ -692,26 +676,27 @@ class NewsCard extends StatelessWidget {
                                   BorderRadius.circular(20),
                             ),
 
-                            child: const Row(
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
 
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.bolt_rounded,
                                   color: Colors.white,
                                   size: 16,
                                 ),
 
-                                SizedBox(width: 4),
+                                const SizedBox(width: 4),
 
                                 Text(
                                   'BERITA UTAMA',
 
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  style: AppTypography.of(context)
+                                      .labelSmall
+                                      ?.copyWith(
+                                        color: Colors.white,
+                                        letterSpacing: 0.6,
+                                      ),
                                 ),
                               ],
                             ),
@@ -774,10 +759,8 @@ class NewsCard extends StatelessWidget {
           child: Text(
             str(article['category']).toUpperCase(),
 
-            style: TextStyle(
+            style: AppTypography.of(context).labelSmall?.copyWith(
               color: accentColor,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
               letterSpacing: 0.6,
             ),
           ),
@@ -791,12 +774,12 @@ class NewsCard extends StatelessWidget {
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
 
-          style: TextStyle(
-            fontSize: featured ? 24 : 16,
-            fontWeight: FontWeight.w800,
-            color: textColor,
-            height: 1.3,
-          ),
+          style: (featured
+                  ? AppTypography.of(context).titleLarge
+                  : AppTypography.of(context).titleSmall)
+              ?.copyWith(
+                color: textColor,
+              ),
         ),
 
         const SizedBox(height: 10),
@@ -818,9 +801,9 @@ class NewsCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
 
-                style: TextStyle(
-                  fontSize: 11,
+                style: AppTypography.of(context).labelMedium?.copyWith(
                   color: mutedColor,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ),
@@ -843,9 +826,9 @@ class NewsCard extends StatelessWidget {
             Text(
               str(article['created_at']).split(' ').first,
 
-              style: TextStyle(
-                fontSize: 11,
+              style: AppTypography.of(context).labelMedium?.copyWith(
                 color: mutedColor,
+                fontWeight: FontWeight.w400,
               ),
             ),
           ],
@@ -867,10 +850,8 @@ class NewsCard extends StatelessWidget {
             Text(
               str(article['likes'] ?? 0),
 
-              style: TextStyle(
-                fontSize: 12,
+              style: AppTypography.of(context).labelMedium?.copyWith(
                 color: mutedColor,
-                fontWeight: FontWeight.w600,
               ),
             ),
 
@@ -887,10 +868,8 @@ class NewsCard extends StatelessWidget {
             Text(
               str(article['comment_count'] ?? 0),
 
-              style: TextStyle(
-                fontSize: 12,
+              style: AppTypography.of(context).labelMedium?.copyWith(
                 color: mutedColor,
-                fontWeight: FontWeight.w600,
               ),
             ),
 

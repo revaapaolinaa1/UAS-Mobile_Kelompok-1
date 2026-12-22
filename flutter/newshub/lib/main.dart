@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'api.dart';
+import 'app_typography.dart';
 import 'ui.dart';
 import 'reader.dart';
 import 'auth.dart';
@@ -218,13 +219,9 @@ class _HubState extends State<Hub> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'NewsHub.',
-          style: TextStyle(
-            fontWeight: FontWeight.w900,
-            fontSize: 28,
-            letterSpacing: -1,
-          ),
+          style: AppTypography.brandWordmark(context),
         ),
 
         actions: [
