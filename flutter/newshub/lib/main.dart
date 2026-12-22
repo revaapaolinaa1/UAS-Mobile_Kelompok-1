@@ -11,6 +11,12 @@ void main() => runApp(const NewsHub());
 class NewsHub extends StatefulWidget {
   const NewsHub({super.key});
 
+  static void toggleTheme(BuildContext context) {
+    context
+        .findAncestorStateOfType<_NewsHubState>()
+        ?.toggleTheme();
+  }
+
   @override
   State<NewsHub> createState() => _NewsHubState();
 }
@@ -45,13 +51,13 @@ themeAnimationDuration: Duration.zero,
 }
 
 class Hub extends StatefulWidget {
-  final bool isDarkMode;
-  final VoidCallback onToggleTheme;
+  final bool? isDarkMode;
+  final VoidCallback? onToggleTheme;
 
   const Hub({
     super.key,
-    required this.isDarkMode,
-    required this.onToggleTheme,
+    this.isDarkMode,
+    this.onToggleTheme,
   });
 
   @override
@@ -242,18 +248,19 @@ class _HubState extends State<Hub> {
 
           // Tombol Dark Mode dan Light Mode
           IconButton(
-            tooltip: widget.isDarkMode
+            tooltip: isDarkMode(context)
                 ? 'Aktifkan Light Mode'
                 : 'Aktifkan Dark Mode',
 
-            onPressed: widget.onToggleTheme,
+            onPressed: widget.onToggleTheme ??
+                () => NewsHub.toggleTheme(context),
 
             icon: Icon(
-              widget.isDarkMode
+              isDarkMode(context)
                   ? Icons.light_mode_rounded
                   : Icons.dark_mode_rounded,
 
-              color: widget.isDarkMode
+              color: isDarkMode(context)
                   ? Colors.amber
                   : const Color(0xFF2563EB),
             ),

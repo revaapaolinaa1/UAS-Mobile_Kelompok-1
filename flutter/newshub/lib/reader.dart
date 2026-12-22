@@ -743,6 +743,9 @@ class _ReaderPageState extends State<ReaderPage> {
             chosen == 'Semua' &&
             trending.isNotEmpty;
 
+        final hasPreferred = api.member &&
+            all.any((a) => a['is_preferred'] == true);
+
         final rows = all.where((a) {
           final matchCategory =
               chosen == 'Semua' ||
@@ -812,9 +815,17 @@ class _ReaderPageState extends State<ReaderPage> {
 
                       if (showFeatured) ...[
                         sectionTitle(
-                          'Berita Utama',
+                          hasPreferred &&
+                                  rows.first['is_preferred'] ==
+                                      true
+                              ? 'Rekomendasi Utama'
+                              : 'Berita Utama',
                           Icons.local_fire_department_rounded,
-                          trailing: 'Top Story',
+                          trailing: hasPreferred &&
+                                  rows.first['is_preferred'] ==
+                                      true
+                              ? 'Sesuai Minat'
+                              : 'Top Story',
                         ),
 
                         const SizedBox(height: 12),
@@ -829,7 +840,9 @@ class _ReaderPageState extends State<ReaderPage> {
 
                         if (rows.length > 1) ...[
                           sectionTitle(
-                            'Berita Terbaru',
+                            hasPreferred
+                                ? 'Rekomendasi & Terbaru'
+                                : 'Berita Terbaru',
                             Icons.article_outlined,
                             trailing:
                                 '${rows.length - 1} berita',
