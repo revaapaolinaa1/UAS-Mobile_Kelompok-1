@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'api.dart';
+import 'app_typography.dart';
 import 'author_profile_page.dart';
+import 'edit_comment_sheet.dart';
 import 'ui.dart';
 import 'reader.dart';
 
@@ -230,6 +232,36 @@ class _InteractiveDetailState
           'parent_id': replyingTo,
       },
     );
+  }
+
+  // Mengedit komentar milik pengguna tanpa mengubah posisi scroll
+  Future<void> editComment(Json m) async {
+    if (busy) return;
+    if (!await checkMember()) return;
+    if (!mounted) return;
+
+    final id = number(m['id']);
+
+    final updated = await showEditCommentSheet(
+      context,
+      commentId: id,
+      initialComment: str(m['comment']),
+    );
+
+    if (updated == null || !mounted) return;
+
+    final index = comments.indexWhere(
+      (item) => number(item['id']) == id,
+    );
+
+    if (index != -1) {
+      setState(() {
+        comments[index]['comment'] = str(updated['comment']);
+        comments[index]['edited_at'] = updated['edited_at'];
+      });
+    }
+
+    notice(context, 'Komentar diperbarui');
   }
 
   // MODIFIKASI 7:
@@ -474,11 +506,23 @@ class _InteractiveDetailState
                   children: [
                     Text(
                       str(m['created_at']),
-                      style: TextStyle(
+                      style: AppTypography.of(context).labelSmall?.copyWith(
                         color: adaptiveMuted(context),
-                        fontSize: 10,
+                        fontWeight: FontWeight.w400,
+                        letterSpacing: 0.1,
                       ),
                     ),
+
+                    if (str(m['edited_at']).isNotEmpty)
+                      Text(
+                        '(diedit)',
+                        style: AppTypography.of(context).labelSmall?.copyWith(
+                          color: adaptiveMuted(context),
+                          fontWeight: FontWeight.w500,
+                          fontStyle: FontStyle.italic,
+                          letterSpacing: 0.1,
+                        ),
+                      ),
 
                     if (!api.admin)
                       InkWell(
@@ -497,6 +541,27 @@ class _InteractiveDetailState
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),
+                          ),
+                        ),
+                      ),
+
+                    if (ownComment)
+                      InkWell(
+                        onTap: busy
+                            ? null
+                            : () => editComment(m),
+                        child: Padding(
+                          padding:
+                              const EdgeInsets.symmetric(
+                            vertical: 5,
+                          ),
+                          child: Text(
+                            'Edit',
+                            style: AppTypography.of(context)
+                                .labelMedium
+                                ?.copyWith(
+                                  color: adaptiveBlue(context),
+                                ),
                           ),
                         ),
                       ),
