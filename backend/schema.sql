@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS articles (
 ) ENGINE=InnoDB;
 
 -- 5. TABEL COMMENTS
--- Mendukung komentar dan balasan komentar
+-- Mendukung komentar, balasan komentar, dan edit komentar
 CREATE TABLE IF NOT EXISTS comments (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS comments (
     parent_id INT UNSIGNED DEFAULT NULL,
     comment VARCHAR(1000) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    edited_at TIMESTAMP NULL DEFAULT NULL,
     FOREIGN KEY(user_id) REFERENCES users(id)
     ON DELETE CASCADE,
     FOREIGN KEY(article_id) REFERENCES articles(id)
@@ -123,6 +124,23 @@ CREATE TABLE IF NOT EXISTS article_images (
 
     CONSTRAINT fk_article_images
     FOREIGN KEY(article_id) REFERENCES articles(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 10. TABEL USER CATEGORIES
+-- Menyimpan preferensi kategori berita yang diminati pengguna
+CREATE TABLE IF NOT EXISTS user_categories (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    category_id INT UNSIGNED NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE KEY unique_user_category (user_id, category_id),
+
+    FOREIGN KEY(user_id) REFERENCES users(id)
+    ON DELETE CASCADE,
+
+    FOREIGN KEY(category_id) REFERENCES categories(id)
     ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
