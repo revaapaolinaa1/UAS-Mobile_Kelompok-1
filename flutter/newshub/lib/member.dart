@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+
 import 'api.dart';
 import 'app_typography.dart';
 import 'author_profile_page.dart';
@@ -10,19 +11,13 @@ class InteractiveDetail extends StatefulWidget {
   final int id;
   final Future<bool> Function() login;
 
-  const InteractiveDetail(
-    this.id, {
-    super.key,
-    required this.login,
-  });
+  const InteractiveDetail(this.id, {super.key, required this.login});
 
   @override
-  State<InteractiveDetail> createState() =>
-      _InteractiveDetailState();
+  State<InteractiveDetail> createState() => _InteractiveDetailState();
 }
 
-class _InteractiveDetailState
-    extends State<InteractiveDetail> {
+class _InteractiveDetailState extends State<InteractiveDetail> {
   final comment = TextEditingController();
   final commentFocus = FocusNode();
   final scrollController = ScrollController();
@@ -59,10 +54,7 @@ class _InteractiveDetailState
       final data = await Future.wait<dynamic>([
         api.detail(widget.id),
         api.getComments(widget.id),
-        if (api.member)
-          api.getLikedComments()
-        else
-          Future.value(<int>{}),
+        if (api.member) api.getLikedComments() else Future.value(<int>{}),
       ]);
 
       if (!mounted) return;
@@ -93,10 +85,7 @@ class _InteractiveDetailState
     if (api.member) return true;
 
     if (api.admin) {
-      notice(
-        context,
-        'Interaksi hanya tersedia untuk member.',
-      );
+      notice(context, 'Interaksi hanya tersedia untuk member.');
       return false;
     }
 
@@ -104,9 +93,7 @@ class _InteractiveDetailState
       context: context,
       builder: (d) => AlertDialog(
         backgroundColor: adaptiveSurface(d),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         icon: Icon(
           Icons.person_add_alt_1_rounded,
           color: adaptiveBlue(d),
@@ -114,18 +101,12 @@ class _InteractiveDetailState
         ),
         title: Text(
           'Gabung dengan NewsHub',
-          style: TextStyle(
-            color: adaptiveText(d),
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: adaptiveText(d), fontWeight: FontWeight.bold),
         ),
         content: Text(
           'Masuk atau daftar untuk berinteraksi dengan berita.',
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: adaptiveMuted(d),
-            height: 1.5,
-          ),
+          style: TextStyle(color: adaptiveMuted(d), height: 1.5),
         ),
         actions: [
           TextButton(
@@ -165,12 +146,7 @@ class _InteractiveDetailState
     setState(() => busy = true);
 
     try {
-      await api.request(
-        method,
-        endpoint,
-        id: id ?? widget.id,
-        body: body,
-      );
+      await api.request(method, endpoint, id: id ?? widget.id, body: body);
 
       if (!mounted) return;
 
@@ -226,11 +202,7 @@ class _InteractiveDetailState
     await action(
       'POST',
       'comments',
-      body: {
-        'comment': text,
-        if (replyingTo != null)
-          'parent_id': replyingTo,
-      },
+      body: {'comment': text, if (replyingTo != null) 'parent_id': replyingTo},
     );
   }
 
@@ -266,23 +238,17 @@ class _InteractiveDetailState
 
   // MODIFIKASI 7:
   // Like dan unlike tanpa berpindah posisi scroll
-  Future<void> toggleCommentLike(
-    int commentId,
-  ) async {
+  Future<void> toggleCommentLike(int commentId) async {
     if (busy) return;
     if (!await checkMember()) return;
     if (!mounted || busy) return;
 
-    final index = comments.indexWhere(
-      (m) => number(m['id']) == commentId,
-    );
+    final index = comments.indexWhere((m) => number(m['id']) == commentId);
 
     if (index == -1) return;
 
     final liked = likedComments.contains(commentId);
-    final oldCount = number(
-      comments[index]['like_count'],
-    );
+    final oldCount = number(comments[index]['like_count']);
 
     // Mengubah ikon dan jumlah like secara langsung
     setState(() {
@@ -291,13 +257,11 @@ class _InteractiveDetailState
       if (liked) {
         likedComments.remove(commentId);
 
-        comments[index]['like_count'] =
-            oldCount > 0 ? oldCount - 1 : 0;
+        comments[index]['like_count'] = oldCount > 0 ? oldCount - 1 : 0;
       } else {
         likedComments.add(commentId);
 
-        comments[index]['like_count'] =
-            oldCount + 1;
+        comments[index]['like_count'] = oldCount + 1;
       }
     });
 
@@ -349,30 +313,19 @@ class _InteractiveDetailState
       avatar: Icon(
         icon,
         size: 18,
-        color: selected
-            ? Colors.white
-            : adaptiveBlue(context),
+        color: selected ? Colors.white : adaptiveBlue(context),
       ),
       selected: selected,
       showCheckmark: false,
       backgroundColor: adaptiveSurface(context),
       selectedColor: blue,
       labelStyle: TextStyle(
-        color: selected
-            ? Colors.white
-            : adaptiveText(context),
+        color: selected ? Colors.white : adaptiveText(context),
         fontWeight: FontWeight.w600,
       ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-      ),
-      side: BorderSide(
-        color: selected ? blue : borderColor(context),
-      ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 8,
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      side: BorderSide(color: selected ? blue : borderColor(context)),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       onSelected: busy ? null : (_) => onTap(),
     );
   }
@@ -387,10 +340,7 @@ class _InteractiveDetailState
           .where((m) => number(m['parent_id']) == id)
           .toList();
 
-      children.sort(
-        (a, b) =>
-            number(a['id']).compareTo(number(b['id'])),
-      );
+      children.sort((a, b) => number(a['id']).compareTo(number(b['id'])));
 
       for (final child in children) {
         final childId = number(child['id']);
@@ -407,24 +357,19 @@ class _InteractiveDetailState
   }
 
   // Tampilan komentar seperti Instagram
-  Widget commentTile(
-    Json m, {
-    required int rootId,
-    bool isReply = false,
-  }) {
+  Widget commentTile(Json m, {required int rootId, bool isReply = false}) {
     final id = number(m['id']);
     final liked = likedComments.contains(id);
     final likeCount = number(m['like_count']);
 
-    final ownComment = api.member &&
-        number(m['user_id']) == number(api.user?['id']);
+    final ownComment =
+        api.member && number(m['user_id']) == number(api.user?['id']);
 
     String parentName = '';
 
     if (isReply) {
       for (final item in comments) {
-        if (number(item['id']) ==
-            number(m['parent_id'])) {
+        if (number(item['id']) == number(m['parent_id'])) {
           parentName = str(item['name']);
           break;
         }
@@ -433,11 +378,7 @@ class _InteractiveDetailState
 
     return Padding(
       key: ValueKey('comment-$id'),
-      padding: EdgeInsets.only(
-        top: 12,
-        bottom: 8,
-        left: isReply ? 30 : 0,
-      ),
+      padding: EdgeInsets.only(top: 12, bottom: 8, left: isReply ? 30 : 0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -456,8 +397,7 @@ class _InteractiveDetailState
 
           Expanded(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Nama pengguna
                 Text(
@@ -488,9 +428,7 @@ class _InteractiveDetailState
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                      TextSpan(
-                        text: str(m['comment']),
-                      ),
+                      TextSpan(text: str(m['comment'])),
                     ],
                   ),
                 ),
@@ -501,8 +439,7 @@ class _InteractiveDetailState
                 Wrap(
                   spacing: 14,
                   runSpacing: 4,
-                  crossAxisAlignment:
-                      WrapCrossAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       str(m['created_at']),
@@ -526,14 +463,9 @@ class _InteractiveDetailState
 
                     if (!api.admin)
                       InkWell(
-                        onTap: busy
-                            ? null
-                            : () => startReply(m, rootId),
+                        onTap: busy ? null : () => startReply(m, rootId),
                         child: Padding(
-                          padding:
-                              const EdgeInsets.symmetric(
-                            vertical: 5,
-                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 5),
                           child: Text(
                             'Balas',
                             style: TextStyle(
@@ -578,11 +510,7 @@ class _InteractiveDetailState
                                 );
 
                                 if (ok && mounted) {
-                                  await action(
-                                    'DELETE',
-                                    'comments',
-                                    id: id,
-                                  );
+                                  await action('DELETE', 'comments', id: id);
                                 }
                               },
                         child: const Text(
@@ -603,25 +531,16 @@ class _InteractiveDetailState
           Column(
             children: [
               IconButton(
-                tooltip: liked
-                    ? 'Batalkan suka'
-                    : 'Sukai komentar',
+                tooltip: liked ? 'Batalkan suka' : 'Sukai komentar',
                 onPressed: busy || api.admin
                     ? null
                     : () => toggleCommentLike(id),
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(
-                  minWidth: 36,
-                  minHeight: 36,
-                ),
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                 icon: AnimatedSwitcher(
-                  duration:
-                      const Duration(milliseconds: 180),
+                  duration: const Duration(milliseconds: 180),
                   transitionBuilder: (child, animation) {
-                    return ScaleTransition(
-                      scale: animation,
-                      child: child,
-                    );
+                    return ScaleTransition(scale: animation, child: child);
                   },
                   child: Icon(
                     liked
@@ -629,9 +548,7 @@ class _InteractiveDetailState
                         : Icons.favorite_border_rounded,
                     key: ValueKey(liked),
                     size: 19,
-                    color: liked
-                        ? Colors.redAccent
-                        : adaptiveMuted(context),
+                    color: liked ? Colors.redAccent : adaptiveMuted(context),
                   ),
                 ),
               ),
@@ -639,10 +556,7 @@ class _InteractiveDetailState
               // Jumlah like komentar
               Text(
                 '$likeCount',
-                style: TextStyle(
-                  color: adaptiveMuted(context),
-                  fontSize: 11,
-                ),
+                style: TextStyle(color: adaptiveMuted(context), fontSize: 11),
               ),
             ],
           ),
@@ -661,10 +575,7 @@ class _InteractiveDetailState
       key: ValueKey('thread-$id'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        commentTile(
-          m,
-          rootId: id,
-        ),
+        commentTile(m, rootId: id),
 
         if (replies.isNotEmpty)
           Padding(
@@ -693,18 +604,9 @@ class _InteractiveDetailState
           ),
 
         if (expanded)
-          ...replies.map(
-            (r) => commentTile(
-              r,
-              rootId: id,
-              isReply: true,
-            ),
-          ),
+          ...replies.map((r) => commentTile(r, rootId: id, isReply: true)),
 
-        Divider(
-          color: borderColor(context),
-          height: 18,
-        ),
+        Divider(color: borderColor(context), height: 18),
       ],
     );
   }
@@ -742,9 +644,7 @@ class _InteractiveDetailState
       decoration: BoxDecoration(
         color: adaptiveSurface(context),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: borderColor(context),
-        ),
+        border: Border.all(color: borderColor(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -754,6 +654,17 @@ class _InteractiveDetailState
             onAuthorTap: () => openAuthorProfile(
               number(a['author_id']),
             ),
+            openArticle: (context, id) async {
+              await Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => InteractiveDetail(id, login: widget.login),
+                ),
+              );
+
+              if (mounted) {
+                await loadData();
+              }
+            },
           ),
 
           Wrap(
@@ -770,10 +681,7 @@ class _InteractiveDetailState
                     'PUT',
                     'reactions',
                     body: {
-                      'reaction_type':
-                          reaction == 'like'
-                              ? 'none'
-                              : 'like',
+                      'reaction_type': reaction == 'like' ? 'none' : 'like',
                     },
                   );
                 },
@@ -789,10 +697,9 @@ class _InteractiveDetailState
                     'PUT',
                     'reactions',
                     body: {
-                      'reaction_type':
-                          reaction == 'dislike'
-                              ? 'none'
-                              : 'dislike',
+                      'reaction_type': reaction == 'dislike'
+                          ? 'none'
+                          : 'dislike',
                     },
                   );
                 },
@@ -801,43 +708,26 @@ class _InteractiveDetailState
               // Bookmark berita
               ActionChip(
                 avatar: Icon(
-                  saved
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_border,
-                  color: saved
-                      ? Colors.white
-                      : adaptiveBlue(context),
+                  saved ? Icons.bookmark_rounded : Icons.bookmark_border,
+                  color: saved ? Colors.white : adaptiveBlue(context),
                 ),
-                label: Text(
-                  saved ? 'Tersimpan' : 'Simpan',
-                ),
-                backgroundColor: saved
-                    ? blue
-                    : adaptiveSurface(context),
+                label: Text(saved ? 'Tersimpan' : 'Simpan'),
+                backgroundColor: saved ? blue : adaptiveSurface(context),
                 labelStyle: TextStyle(
-                  color: saved
-                      ? Colors.white
-                      : adaptiveText(context),
+                  color: saved ? Colors.white : adaptiveText(context),
                   fontWeight: FontWeight.w600,
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),
                 ),
-                side: BorderSide(
-                  color: saved
-                      ? blue
-                      : borderColor(context),
-                ),
+                side: BorderSide(color: saved ? blue : borderColor(context)),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 8,
                 ),
                 onPressed: busy
                     ? null
-                    : () => action(
-                          saved ? 'DELETE' : 'PUT',
-                          'bookmarks',
-                        ),
+                    : () => action(saved ? 'DELETE' : 'PUT', 'bookmarks'),
               ),
             ],
           ),
@@ -855,10 +745,7 @@ class _InteractiveDetailState
         if (replyingTo != null)
           Container(
             margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 5,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
               color: adaptiveSoftBlue(context),
               borderRadius: BorderRadius.circular(12),
@@ -903,42 +790,27 @@ class _InteractiveDetailState
           enabled: !busy,
           maxLength: 1000,
           maxLines: 3,
-          style: TextStyle(
-            color: adaptiveText(context),
-          ),
+          style: TextStyle(color: adaptiveText(context)),
           cursorColor: adaptiveBlue(context),
           decoration: InputDecoration(
             hintText: replyingTo != null
                 ? 'Tulis balasan...'
                 : 'Tulis komentar Anda...',
-            hintStyle: TextStyle(
-              color: adaptiveMuted(context),
-            ),
-            counterStyle: TextStyle(
-              color: adaptiveMuted(context),
-            ),
+            hintStyle: TextStyle(color: adaptiveMuted(context)),
+            counterStyle: TextStyle(color: adaptiveMuted(context)),
             filled: true,
-            fillColor: isDarkMode(context)
-                ? const Color(0xFF111827)
-                : paper,
+            fillColor: isDarkMode(context) ? const Color(0xFF111827) : paper,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                color: borderColor(context),
-              ),
+              borderSide: BorderSide(color: borderColor(context)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                color: borderColor(context),
-              ),
+              borderSide: BorderSide(color: borderColor(context)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                color: adaptiveBlue(context),
-                width: 1.5,
-              ),
+              borderSide: BorderSide(color: adaptiveBlue(context), width: 1.5),
             ),
           ),
         ),
@@ -950,11 +822,7 @@ class _InteractiveDetailState
           child: FilledButton.icon(
             onPressed: busy ? null : sendComment,
             icon: const Icon(Icons.send_rounded),
-            label: Text(
-              replyingTo != null
-                  ? 'Kirim Balasan'
-                  : 'Kirim',
-            ),
+            label: Text(replyingTo != null ? 'Kirim Balasan' : 'Kirim'),
           ),
         ),
 
@@ -975,9 +843,7 @@ class _InteractiveDetailState
       decoration: BoxDecoration(
         color: adaptiveSurface(context),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: borderColor(context),
-        ),
+        border: Border.all(color: borderColor(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1020,21 +886,15 @@ class _InteractiveDetailState
             commentInput()
           else if (!api.admin) ...[
             OutlinedButton.icon(
-              onPressed: busy
-                  ? null
-                  : () => checkMember(),
+              onPressed: busy ? null : () => checkMember(),
               icon: const Icon(Icons.login),
-              label: const Text(
-                'Masuk untuk berkomentar',
-              ),
+              label: const Text('Masuk untuk berkomentar'),
             ),
 
             const SizedBox(height: 16),
           ],
 
-          Divider(
-            color: borderColor(context),
-          ),
+          Divider(color: borderColor(context)),
 
           const SizedBox(height: 12),
 
@@ -1076,9 +936,7 @@ class _InteractiveDetailState
             ),
 
           // Daftar komentar dan balasan
-          ...mainComments.map(
-            (m) => commentThread(m),
-          ),
+          ...mainComments.map((m) => commentThread(m)),
         ],
       ),
     );
@@ -1088,60 +946,49 @@ class _InteractiveDetailState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor:
-          Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
 
       appBar: AppBar(
         title: const Text(
           'Detail Berita',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
       ),
 
       // Loading hanya saat pertama membuka berita
       body: loading
-          ? const Center(
-              child: CircularProgressIndicator(),
-            )
+          ? const Center(child: CircularProgressIndicator())
           : articleData == null
-              ? LoadError(
-                  loadError ?? 'Data tidak tersedia',
-                  () {
-                    setState(() => loading = true);
-                    loadData();
-                  },
-                )
-              : ListView(
-                  // Mempertahankan posisi scroll
-                  controller: scrollController,
-                  padding: const EdgeInsets.all(20),
+          ? LoadError(loadError ?? 'Data tidak tersedia', () {
+              setState(() => loading = true);
+              loadData();
+            })
+          : ListView(
+              // Mempertahankan posisi scroll
+              controller: scrollController,
+              padding: const EdgeInsets.all(20),
 
-                  children: [
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth: 850,
-                        ),
-                        child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
-                          children: [
-                            articleCard(articleData!),
+              children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 850),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        articleCard(articleData!),
 
-                            const SizedBox(height: 24),
+                        const SizedBox(height: 24),
 
-                            discussionCard(),
+                        discussionCard(),
 
-                            const SizedBox(height: 24),
-                          ],
-                        ),
-                      ),
+                        const SizedBox(height: 24),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
+              ],
+            ),
     );
   }
 }
