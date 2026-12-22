@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'api.dart';
+import 'author_profile_page.dart';
 import 'ui.dart';
 
 typedef OpenArticle = Future<void> Function(
@@ -900,6 +901,25 @@ class BasicDetail extends StatefulWidget {
 class _BasicDetailState extends State<BasicDetail> {
   late Future<List<dynamic>> future;
 
+  Future<void> openAuthorProfile(int authorId) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AuthorProfilePage(
+          authorId: authorId,
+          openArticle: (articleId) async {
+            await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => BasicDetail(articleId),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -967,7 +987,12 @@ class _BasicDetailState extends State<BasicDetail> {
                           borderRadius:
                               BorderRadius.circular(24),
                         ),
-                        child: ArticleBody(a),
+                        child: ArticleBody(
+                          a,
+                          onAuthorTap: () => openAuthorProfile(
+                            number(a['author_id']),
+                          ),
+                        ),
                       ),
 
                       const SizedBox(height: 24),
@@ -1104,10 +1129,12 @@ class _BasicDetailState extends State<BasicDetail> {
 
 class ArticleBody extends StatelessWidget {
   final Json a;
+  final VoidCallback? onAuthorTap;
 
   const ArticleBody(
     this.a, {
     super.key,
+    this.onAuthorTap,
   });
 
   // Informasi berita yang akan dibagikan
@@ -1376,61 +1403,65 @@ Dibagikan melalui aplikasi NewsHub.
         // Informasi penulis dan tanggal
         Row(
           children: [
-            CircleAvatar(
-              radius: 22,
-              backgroundColor:
-                  adaptiveSoftBlue(context),
-              child: Icon(
-                Icons.person_rounded,
-                color: adaptiveBlue(context),
-              ),
-            ),
-
-            const SizedBox(width: 12),
-
             Expanded(
-              child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    str(a['author']),
-                    style: TextStyle(
-                      color: adaptiveText(context),
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
+              child: InkWell(
+                onTap: onAuthorTap,
+                borderRadius: BorderRadius.circular(12),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 22,
+                      backgroundColor:
+                          adaptiveSoftBlue(context),
+                      child: Icon(
+                        Icons.person_rounded,
+                        color: adaptiveBlue(context),
+                      ),
                     ),
-                  ),
-
-                  const SizedBox(height: 5),
-
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.calendar_today_outlined,
-                        size: 13,
-                        color: adaptiveMuted(context),
-                      ),
-
-                      const SizedBox(width: 6),
-
-                      Expanded(
-                        child: Text(
-                          str(a['created_at'])
-                              .split(' ')
-                              .first,
-                          style: TextStyle(
-                            color: adaptiveMuted(context),
-                            fontSize: 12,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            str(a['author']),
+                            style: TextStyle(
+                              color: adaptiveText(context),
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: 5),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.calendar_today_outlined,
+                                size: 13,
+                                color: adaptiveMuted(context),
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  str(a['created_at'])
+                                      .split(' ')
+                                      .first,
+                                  style: TextStyle(
+                                    color:
+                                        adaptiveMuted(context),
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
             ),
-
             Builder(
               builder: (buttonContext) {
                 return IconButton(

@@ -10,7 +10,7 @@ class Api {
   static const base = String.fromEnvironment(
     'API_URL',
     defaultValue:
-        'http://localhost/UAS-Mobile_Kelompok-1-main/UAS-Mobile_Kelompok-1/backend/newshub_api/index.php',
+        'http://localhost/UAS-Mobile_Kelompok-1/backend/newshub_api/index.php',
   );
 
   String? token;
@@ -24,12 +24,14 @@ class Api {
     String method,
     String action, {
     int? id,
+    int? authorId,
     Json? body,
   }) async {
     final uri = Uri.parse(base).replace(
       queryParameters: {
         'action': action,
         if (id != null) 'id': '$id',
+        if (authorId != null) 'author_id': '$authorId',
       },
     );
 
@@ -87,6 +89,15 @@ class Api {
       Map<String, dynamic>.from(
         (await request('GET', 'articles', id: id))['data']
             as Map,
+      );
+
+  Future<Json> authorProfile(int authorId) async =>
+      Map<String, dynamic>.from(
+        (await request(
+          'GET',
+          'author_profile',
+          authorId: authorId,
+        ))['data'] as Map,
       );
 
   // ==========================================

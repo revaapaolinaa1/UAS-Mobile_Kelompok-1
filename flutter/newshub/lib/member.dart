@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'api.dart';
+import 'author_profile_page.dart';
 import 'ui.dart';
 import 'reader.dart';
 
@@ -644,6 +645,28 @@ class _InteractiveDetailState
   }
 
   // Tampilan detail berita
+  Future<void> openAuthorProfile(int authorId) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AuthorProfilePage(
+          authorId: authorId,
+          openArticle: (articleId) async {
+            await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => InteractiveDetail(
+                  articleId,
+                  login: widget.login,
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   Widget articleCard(Json a) {
     final reaction = str(a['my_reaction']);
     final saved = a['bookmarked'] == true;
@@ -661,7 +684,12 @@ class _InteractiveDetailState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ArticleBody(a),
+          ArticleBody(
+            a,
+            onAuthorTap: () => openAuthorProfile(
+              number(a['author_id']),
+            ),
+          ),
 
           Wrap(
             spacing: 8,
