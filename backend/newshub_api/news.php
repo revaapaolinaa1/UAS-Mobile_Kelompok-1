@@ -144,6 +144,48 @@ if ($action === 'trending' && $method === 'GET') {
 // PENGELOLAAN BERITA
 // ==========================================
 
+if ($action === 'author_profile' && $method === 'GET') {
+
+    $authorIdValue = $_GET['author_id'] ?? null;
+    $authorId = is_string($authorIdValue)
+        ? filter_var($authorIdValue, FILTER_VALIDATE_INT)
+        : false;
+
+    if ($authorId === false || $authorId < 1) {
+        reply(422, [
+            'message' => 'ID penulis harus berupa integer positif'
+        ]);
+    }
+
+    $author = query(
+        $db,
+        'SELECT id,name,role,created_at
+         FROM users
+         WHERE id=?',
+        [$authorId]
+    )->fetch();
+
+    if (!$author) {
+        reply(404, [
+            'message' => 'Penulis tidak ditemukan'
+        ]);
+    }
+
+    $articles = query(
+        $db,
+        articleSelect() .
+        ' WHERE a.author_id=? ORDER BY a.created_at DESC, a.id DESC',
+        [$authorId]
+    )->fetchAll();
+
+    reply(200, [
+        'data' => [
+            'author' => $author,
+            'articles' => $articles
+        ]
+    ]);
+}
+
 if ($action === 'articles') {
 
     if ($method === 'GET') {
